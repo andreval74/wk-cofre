@@ -79,7 +79,8 @@ foreach ($systems as $i => $s) {
           $systemJson = htmlspecialchars(json_encode($system), ENT_QUOTES, 'UTF-8');
         ?>
         <tr>
-          <td><span class="cor-sistema cor-<?= $cor ?>"></span><?= Http::e($system['name'] ?: $id) ?></td>
+          <td style="text-align:center"><span class="cor-sistema cor-<?= $cor ?>"></span></td>
+          <td><?= Http::e($system['name'] ?: $id) ?></td>
           <td><span class="mono"><?= Http::e($id) ?></span></td>
           <td><?= !empty($system['domain']) ? Http::e($system['domain']) : '<span class="muted">—</span>' ?></td>
           <td><?= !empty($system['target_dir']) ? '<span class="mono">' . Http::e($system['target_dir']) . '</span>' : '<span class="muted">—</span>' ?></td>
