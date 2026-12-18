@@ -5,9 +5,9 @@ $layout = 'centered';
 $title = 'Entrar';
 ?>
 <section class="min-h-1024 flex flex-col justify-between">
-  <!-- Cabeçalho mínimo (igual à tela de login do redesign) -->
+  <!-- Cabeçalho mínimo -->
   <header class="border-b border-outline-variant bg-surface-container-low">
-    <div class="max-w-6xl mx-auto px-page-margin h-16 flex items-center justify-between gap-gutter-md">
+    <div class="max-w-6xl mx-auto px-3 h-10 flex items-center justify-between gap-4">
       <a href="<?= Http::e(Http::url('dashboard')) ?>" class="logo-link">
         <div class="logo-icon">
           <span class="material-symbols-outlined fonte-headline fs-title-md text-on-secondary-container">WK</span>
@@ -26,12 +26,12 @@ $title = 'Entrar';
   </header>
 
   <!-- Card de login centralizado -->
-  <main class="flex-1 flex items-center justify-center p-page-margin">
-    <div class="w-full max-w-md flex flex-col gap-gutter-lg">
-      <article class="card-action flex flex-col gap-gutter-lg">
-        <header class="flex flex-col gap-gutter-sm">
-          <div class="flex items-center justify-between gap-gutter-sm">
-            <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-primary-15 border border-primary-40">
+  <main class="flex-1 flex items-center justify-center p-3">
+    <div class="w-full max-w-md flex flex-col gap-5">
+      <article class="card-action flex flex-col gap-5">
+        <header class="flex flex-col gap-3">
+          <div class="flex items-center justify-between gap-3">
+            <div class="inline-flex items-center gap-2 px-2-5 py-1 rounded-full bg-primary-15 border border-primary-40">
               <span class="material-symbols-outlined text-primary fs-body-md" aria-hidden="true">shield_lock</span>
               <span class="fonte-mono fs-mono-sm text-primary">Sessão criptografada</span>
             </div>
@@ -56,32 +56,32 @@ $title = 'Entrar';
         <?php if (Auth::tooManyFailures()): ?>
           <div class="aviso warn" role="status">
             <div class="flex items-start gap-3">
-              <span class="material-symbols-outlined text-alerta fs-headline-md" aria-hidden="true">error</span>
+              <span class="material-symbols-outlined text-error fs-headline-md" aria-hidden="true">error</span>
               <span>Muitas tentativas erradas. Recarregue a página para liberar novas tentativas.</span>
             </div>
           </div>
         <?php endif; ?>
 
-        <form method="post" action="<?= Http::e(Http::url('login')) ?>" class="flex flex-col gap-gutter-md" onsubmit="event.preventDefault();">
+        <form method="post" action="<?= Http::e(Http::url('login')) ?>" class="flex flex-col gap-4" onsubmit="event.preventDefault();">
           <div class="form-field">
             <span class="fonte-rotulo fs-label-sm text-on-surface-variant">E-mail ou usuário</span>
-            <input type="email" placeholder="admin@webkeeper.com.br" autocomplete="username" class="w-full rounded bg-surface-container-lowest border border-outline-variant px-3 py-2.5 fonte-corpo fs-body-md text-on-surface placeholder:text-outline focus-border-primary focus-ring-1 focus-outline-none">
+            <input type="email" placeholder="admin@webkeeper.com.br" autocomplete="username" class="w-full rounded bg-surface-container-lowest border border-outline-variant px-3 py-2-5 fonte-corpo fs-body-md text-on-surface placeholder:text-outline focus-border-primary focus-ring-1 focus-outline-none">
           </div>
 
           <div class="form-field password-field">
             <div class="password-wrapper">
               <span class="fonte-rotulo fs-label-sm text-on-surface-variant">Senha / Chave mestra</span>
-              <a href="#" class="fonte-rotulo fs-label-sm text-primary hover-underline">Esqueci a senha</a>
+              <a href="#" class="fonte-rotulo fs-label-sm text-primary hover-text-primary">Esqueci a senha</a>
             </div>
             <div class="relative flex items-center">
-              <input id="login-password" type="password" placeholder="••••••••••••••••" autocomplete="current-password" class="w-full rounded bg-surface-container-lowest border border-outline-variant pl-3 pr-10 py-2.5 fonte-mono fs-mono-md text-on-surface placeholder:text-outline focus-border-primary focus-ring-1 focus-outline-none">
+              <input id="login-password" type="password" placeholder="••••••••••••••••" autocomplete="current-password" class="w-full rounded bg-surface-container-lowest border border-outline-variant pl-3 pr-10 py-2-5 fonte-mono fs-mono-md text-on-surface placeholder:text-outline focus-border-primary focus-ring-1 focus-outline-none">
               <button type="button" onclick="togglePassword('login-password','login-eye-icon')" aria-label="Mostrar ou ocultar senha" class="absolute right-3 text-outline hover:text-on-surface transition-colors duration-rapida ease-suave">
                 <span id="login-eye-icon" class="material-symbols-outlined fonte-headline fs-headline-md" aria-hidden="true">visibility</span>
               </button>
             </div>
           </div>
 
-          <label class="inline-flex items-center gap-2.5 cursor-pointer select-none pt-1">
+          <label class="inline-flex items-center gap-2-5 cursor-pointer select-none pt-1">
             <input type="checkbox" checked class="rounded bg-surface-container-lowest border-outline-variant text-primary focus-ring-primary">
             <span class="fonte-corpo fs-body-sm text-on-surface-variant">Manter cofre desbloqueado neste navegador</span>
           </label>
@@ -95,7 +95,7 @@ $title = 'Entrar';
         </form>
 
         <footer class="login-footer">
-          <span class="inline-flex items-center gap-1.5 fonte-corpo fs-body-sm text-on-surface-variant">
+          <span class="inline-flex items-center gap-1-5 fonte-corpo fs-body-sm text-on-surface-variant">
             <span class="material-symbols-outlined text-primary fs-body-md" aria-hidden="true">verified_user</span>
             Chaves nunca vão para o GitHub
           </span>
@@ -105,7 +105,7 @@ $title = 'Entrar';
     </div>
   </main>
 
-  <footer class="border-t border-outline-variant px-page-margin py-gutter-md text-center">
+  <footer class="border-t border-outline-variant px-3 py-4 text-center">
     <span class="fonte-corpo fs-body-sm text-on-surface-variant">Cofre local · ©2026 · WebKeeper</span>
   </footer>
 </section>

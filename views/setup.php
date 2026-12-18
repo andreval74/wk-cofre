@@ -7,7 +7,7 @@ $title = 'Primeira vez';
 ?>
 <section class="min-h-1024 flex flex-col">
   <header class="border-b border-outline-variant bg-surface-container-low">
-    <div class="max-w-6xl mx-auto px-page-margin h-16 flex items-center justify-between gap-gutter-md">
+    <div class="max-w-6xl mx-auto px-3 h-10 flex items-center justify-between gap-4">
       <a href="<?= Http::e(Http::url('dashboard')) ?>" class="logo-link">
         <div class="logo-icon">
           <span class="material-symbols-outlined fonte-headline fs-title-md text-on-secondary-container">WK</span>
@@ -25,12 +25,12 @@ $title = 'Primeira vez';
     </div>
   </header>
 
-  <main class="flex-1 flex items-center justify-center p-page-margin">
-    <div class="w-full max-w-md flex flex-col gap-gutter-lg">
-      <article class="card-action flex flex-col gap-gutter-lg">
-        <header class="flex flex-col gap-gutter-sm">
-          <div class="flex items-center justify-between gap-gutter-sm">
-            <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-primary-15 border border-primary-40">
+  <main class="flex-1 flex items-center justify-center p-3">
+    <div class="w-full max-w-md flex flex-col gap-5">
+      <article class="card-action flex flex-col gap-5">
+        <header class="flex flex-col gap-3">
+          <div class="flex items-center justify-between gap-3">
+            <div class="inline-flex items-center gap-2 px-2-5 py-1 rounded-full bg-primary-15 border border-primary-40">
               <span class="material-symbols-outlined text-primary fs-body-md" aria-hidden="true">vpn_key</span>
               <span class="fonte-mono fs-mono-sm text-primary">Primeiro acesso</span>
             </div>
@@ -64,15 +64,15 @@ $title = 'Primeira vez';
             </div>
           <?php endif; ?>
 
-          <form method="post" action="<?= Http::e(Http::url('setup')) ?>" class="flex flex-col gap-gutter-md">
+          <form method="post" action="<?= Http::e(Http::url('setup')) ?>" class="flex flex-col gap-4">
             <input type="hidden" name="csrf" value="<?= Http::e(Http::csrfToken()) ?>">
             <div class="form-field">
               <span class="fonte-rotulo fs-label-sm text-on-surface-variant">Senha do painel</span>
-              <input id="password" name="password" type="password" minlength="10" required autocomplete="new-password" placeholder="pelo menos 10 caracteres" class="w-full rounded bg-surface-container-lowest border border-outline-variant px-3 py-2.5 fonte-mono fs-mono-md text-on-surface placeholder:text-outline focus-border-primary focus-ring-1 focus-outline-none">
+              <input id="password" name="password" type="password" minlength="10" required autocomplete="new-password" placeholder="pelo menos 10 caracteres" class="w-full rounded bg-surface-container-lowest border border-outline-variant px-3 py-2-5 fonte-mono fs-mono-md text-on-surface placeholder:text-outline focus-border-primary focus-ring-1 focus-outline-none">
             </div>
             <div class="form-field">
               <span class="fonte-rotulo fs-label-sm text-on-surface-variant">Repita a senha</span>
-              <input id="confirm" name="confirm" type="password" minlength="10" required autocomplete="new-password" class="w-full rounded bg-surface-container-lowest border border-outline-variant px-3 py-2.5 fonte-mono fs-mono-md text-on-surface placeholder:text-outline focus-border-primary focus-ring-1 focus-outline-none">
+              <input id="confirm" name="confirm" type="password" minlength="10" required autocomplete="new-password" class="w-full rounded bg-surface-container-lowest border border-outline-variant px-3 py-2-5 fonte-mono fs-mono-md text-on-surface placeholder:text-outline focus-border-primary focus-ring-1 focus-outline-none">
             </div>
             <div class="hr"></div>
             <button class="btn-primary" type="submit">
@@ -86,7 +86,7 @@ $title = 'Primeira vez';
     </div>
   </main>
 
-  <footer class="border-t border-outline-variant px-page-margin py-gutter-md text-center">
+  <footer class="border-t border-outline-variant px-3 py-4 text-center">
     <span class="fonte-corpo fs-body-sm text-on-surface-variant">Cofre local · ©2026 · WebKeeper</span>
   </footer>
 </section>

@@ -1,0 +1,92 @@
+/* ============================================================================
+   wk-cofre — Design Tokens (variáveis :root)
+   Fonte: stitch_modern_redesign_for_wkcofre.zip
+   ============================================================================ */
+
+:root{
+  /* ---------- Cores (Material Design 3) ---------- */
+  --wk-primary:#4EDEA3;
+  --wk-on-primary:#003824;
+  --wk-primary-container:#10B981;
+  --wk-on-primary-container:#002113;
+
+  --wk-secondary:#FFB690;
+  --wk-on-secondary:#552100;
+  --wk-secondary-container:#EC6A06;
+  --wk-on-secondary-container:#2A2A2A;
+
+  --wk-tertiary:#FFB3AF;
+  --wk-on-tertiary:#650911;
+  --wk-tertiary-container:#FC7C78;
+  --wk-on-tertiary-container:#410005;
+
+  --wk-error:#FFB4AB;
+  --wk-on-error:#690005;
+  --wk-error-container:#93000A;
+  --wk-on-error-container:#FFDAD6;
+
+  --wk-background:#0E1513;
+  --wk-on-background:#DDE4E0;
+  --wk-surface:#0E1513;
+  --wk-surface-dim:#09100E;
+  --wk-surface-bright:#333B38;
+  --wk-surface-container-lowest:#09100E;
+  --wk-surface-container-low:#161D1B;
+  --wk-surface-container:#1A211F;
+  --wk-surface-container-high:#242B29;
+  --wk-surface-container-highest:#2F3634;
+  --wk-on-surface:#DDE4E0;
+  --wk-surface-variant:#3C4A42;
+  --wk-on-surface-variant:#BBCABF;
+  --wk-outline:#86948A;
+  --wk-outline-variant:#2B3230;
+  --wk-inverse-surface:#DDE4E0;
+  --wk-inverse-on-surface:#2B3230;
+  --wk-inverse-primary:#006C49;
+
+  /* ---------- Espaçamento ---------- */
+  --wk-gutter-xs:4px;
+  --wk-gutter-sm:8px;
+  --wk-gutter-md:16px;
+  --wk-gutter-lg:24px;
+  --wk-gutter-xl:32px;
+  --wk-section:48px;
+  --wk-page-margin:28px;
+
+  /* ---------- Border radius ---------- */
+  --wk-radius-sm:6px;
+  --wk-radius:8px;
+  --wk-radius-md:12px;
+  --wk-radius-lg:16px;
+  --wk-radius-xl:20px;
+  --wk-radius-full:9999px;
+
+  /* ---------- Transições ---------- */
+  --wk-dur-rapida:120ms;
+  --wk-dur-normal:220ms;
+  --wk-dur-lenta:150ms;
+  --wk-ease-suave:ease-out;
+  --wk-ease-entrada:cubic-bezier(0.2,0,0,1);
+  --wk-ease-saida:cubic-bezier(0.3,0,1,1);
+
+  /* ---------- Tamanhos de fonte ---------- */
+  --wk-fs-display-lg:48px;
+  --wk-fs-headline-lg:24px;
+  --wk-fs-headline-md:18px;
+  --wk-fs-title-md:15px;
+  --wk-fs-body-lg:15px;
+  --wk-fs-body-md:14px;
+  --wk-fs-body-sm:12px;
+  --wk-fs-label-lg:14px;
+  --wk-fs-label-sm:12px;
+  --wk-fs-mono-md:13px;
+  --wk-fs-mono-sm:12px;
+
+  /* ---------- Fontes ---------- */
+  --wk-fonte-display:'Space Grotesk',sans-serif;
+  --wk-fonte-headline:'Space Grotesk',sans-serif;
+  --wk-fonte-titulo:'Geist',sans-serif;
+  --wk-fonte-corpo:'Geist',sans-serif;
+  --wk-fonte-rotulo:'Geist',sans-serif;
+  --wk-fonte-mono:'Geist Mono',monospace;
+}
