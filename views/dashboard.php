@@ -162,7 +162,7 @@ foreach ($systems as $i => $s) {
             <th style="width:30%">Nome (ex.: GROQ_API_KEY)</th>
             <th style="width:25%">Serviço</th>
             <th style="width:35%">Valor secreto</th>
-            <th style="width:10%;text-align:center">Apagar</th>
+            <th style="width:10%;text-align:center"></th>
           </tr></thead>
           <tbody id="modal-vars-tbody">
           </tbody>
@@ -231,8 +231,8 @@ function addVariavelModal(name='', service='custom', value='', deleteChecked=fal
     optionsHtml += `<option value="${key}"${service === key ? ' selected' : ''}>${label}</option>`;
   }
   const lixeiraHtml = deleteChecked
-    ? '<span style="color:var(--erro)" title="Variável marcada para exclusão"><i class="ic ic-lixeira" aria-hidden="true"></i> apagada</span>'
-    : `<button class="botao-modal" type="button" onclick="confirmarApagarVariavel(this, '${escapeHtml(name)}')" title="Apagar variável"><i class="ic ic-lixeira" aria-hidden="true"></i></button>`;
+    ? '<span style="color:var(--erro)" title="Variável marcada para exclusão"><i class="ic ic-lixeira" aria-hidden="true"></i></span>'
+    : `<button class="botao-modal" type="button" onclick="confirmarApagarVariavel(this, '${escapeHtml(name)}')" title="Apagar"><i class="ic ic-lixeira" aria-hidden="true"></i></button>`;
   tr.innerHTML = `
     <td><input name="var_name[]" class="mono" value="${escapeHtml(name)}" placeholder="GROQ_API_KEY" autocapitalize="none" autocorrect="off" spellcheck="false"></td>
     <td><select name="var_service[]">${optionsHtml}</select></td>
@@ -257,7 +257,7 @@ function confirmarApagarVariavel(btn, nomeVariavel){
     btn.style.display = 'none';
     const info = document.createElement('span');
     info.style.color = 'var(--erro)';
-    info.innerHTML = '<i class="ic ic-lixeira" aria-hidden="true"></i> marcada para exclusão';
+    info.innerHTML = '<i class="ic ic-lixeira" aria-hidden="true"></i>';
     btn.parentNode.appendChild(info);
     // Adiciona input hidden para enviar var_delete no submit
     const inputs = tr.querySelectorAll('input, select');
