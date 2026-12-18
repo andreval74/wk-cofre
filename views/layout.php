@@ -170,6 +170,43 @@ code,.mono{font-family:var(--fonte-codigo);font-size:.92em;padding:2px 6px;borde
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 @media(forced-colors:active){.menu a[aria-current="page"]{outline:2px solid CanvasText}}
+
+ /* Tabela de sistemas estilo API */
+ .tabela-sistemas{width:100%;border-collapse:separate;border-spacing:0;margin-top:16px;background:var(--superficie);border:1px solid var(--borda);border-radius:var(--raio);overflow:hidden;box-shadow:var(--sombra)}
+ .tabela-sistemas th{background:var(--elevada);color:var(--suave);font-size:var(--txt-mini);text-transform:uppercase;letter-spacing:.05em;padding:12px 14px;text-align:left;border-bottom:1px solid var(--divisoria);font-weight:800}
+ .tabela-sistemas td{padding:12px 14px;border-bottom:1px solid var(--divisoria);color:var(--texto);font-size:var(--txt-peq);vertical-align:middle}
+ .tabela-sistemas tr:last-child td{border-bottom:none}
+ .tabela-sistemas tr:hover{background:var(--elevada-2)}
+ .cor-sistema{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:middle;box-shadow:0 0 0 2px rgba(0,0,0,.25)}
+ .cor-laranja{background:var(--tom-laranja)}.cor-azul{background:var(--tom-azul)}.cor-verde{background:var(--tom-verde)}.cor-amarelo{background:var(--tom-amarelo)}.cor-roxo{background:#a855f7}.cor-rosa{background:#ec4899}.cor-ciano{background:#06b6d4}
+ .acoes-table{display:flex;gap:6px}
+ .botao-modal{background:transparent;border:1px solid var(--borda-forte);color:var(--suave);padding:6px 10px;border-radius:8px;cursor:pointer;font-size:var(--txt-peq)}
+ .botao-modal:hover{background:var(--elevada);color:var(--texto)}
+
+ /* Modal */
+ .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:50;padding:20px;opacity:0;pointer-events:none;transition:opacity .2s}
+ .modal-overlay.aberta{opacity:1;pointer-events:auto}
+ .modal{background:var(--superficie);border:1px solid var(--borda);border-radius:var(--raio);width:100%;max-width:720px;max-height:90vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.4);opacity:0;transform:translateY(-12px);transition:opacity .2s,transform .2s}
+ .modal-overlay.aberta .modal{opacity:1;transform:none}
+ .modal-cabecalho{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--divisoria)}
+ .modal-titulo{font-family:var(--fonte-titulo);font-size:1.15rem;display:flex;align-items:center;gap:8px}
+ .modal-fechar{background:transparent;border:none;color:var(--apagado);font-size:1.5rem;line-height:1;cursor:pointer;padding:0 4px}
+ .modal-fechar:hover{color:var(--texto)}
+ .modal-corpo{padding:20px}
+ .modal-rodape{display:flex;justify-content:flex-end;gap:10px;padding:14px 20px;border-top:1px solid var(--divisoria);background:var(--elevada)}
+ .form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-bottom:16px}
+ .form-label{display:block;margin:6px 0 4px;color:var(--suave);font-size:var(--txt-peq);font-weight:600}
+ .form-input, .form-select{width:100%;min-height:40px;padding:10px 12px;border:1px solid var(--borda-forte);border-radius:var(--raio-peq);background:var(--elevada);color:var(--texto);font-size:var(--txt-peq)}
+ .form-input:focus,.form-select:focus{border-color:var(--marca);box-shadow:0 0 0 3px var(--marca-suave);outline:none}
+ .form-textarea{width:100%;min-height:80px;padding:10px 12px;border:1px solid var(--borda-forte);border-radius:var(--raio-peq);background:var(--elevada);color:var(--texto);font:inherit;resize:vertical}
+ .tabela-variaveis{width:100%;border-collapse:separate;border-spacing:0 6px;margin-top:10px}
+ .tabela-variaveis th{text-align:left;padding:8px 10px;color:var(--suave);font-size:var(--txt-mini);font-weight:800;text-transform:uppercase;letter-spacing:.05em}
+ .tabela-variaveis td{padding:10px;background:var(--elevada);border-radius:8px;color:var(--texto);font-size:var(--txt-peq);vertical-align:middle}
+ .tabela-variaveis tr:hover td{background:var(--elevada-2)}
+ .linha-variavel{display:flex;gap:8px;align-items:center}
+ .btn-add-var{background:transparent;border:1px dashed var(--borda);color:var(--suave);padding:6px 12px;border-radius:8px;cursor:pointer;font-size:var(--txt-peq)}
+ .btn-add-var:hover{color:var(--texto);border-color:var(--marca)}
+ .modal-ajuda{margin-top:10px;font-size:var(--txt-mini);color:var(--apagado)}
 </style>
 </head>
 <body>
