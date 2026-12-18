@@ -30,6 +30,18 @@ final class Http
         return self::baseUrl() . '/' . ltrim($path, '/');
     }
 
+    public static function asset(string $path = ''): string
+    {
+        $clean = ltrim($path, '/');
+        $publicDir = realpath(dirname(__DIR__) . DIRECTORY_SEPARATOR . 'public');
+        $scriptFile = realpath((string)($_SERVER['SCRIPT_FILENAME'] ?? ''));
+        $scriptDir = $scriptFile !== false ? dirname($scriptFile) : '';
+        if ($publicDir !== false && $scriptDir === $publicDir) {
+            return self::baseUrl() . '/' . $clean;
+        }
+        return self::baseUrl() . '/public/' . $clean;
+    }
+
     public static function redirect(string $path): never
     {
         header('Location: ' . self::url($path));
