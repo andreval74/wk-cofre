@@ -54,8 +54,9 @@ if (preg_match('#^(system|test|apply|delete)/([^/]+)$#', $route, $m)) {
 $loaded = $vault->hasMasterKey();
 $master = $loaded ? trim((string)@file_get_contents($configDir . DIRECTORY_SEPARATOR . 'master.key')) : '';
 
-function render(string $view, array $vars = []): never
+function render(string $view, array $vars = [], bool $loaded = false): never
 {
+    $vars['showSidebar'] = $vars['showSidebar'] ?? (Auth::isLogged() && $loaded);
     extract($vars, EXTR_SKIP);
     include dirname(__DIR__) . DIRECTORY_SEPARATOR . 'views' . DIRECTORY_SEPARATOR . $view . '.php';
     exit;
@@ -92,7 +93,7 @@ try {
             $_SESSION['logged'] = true;
             $_SESSION['user'] = 'admin';
             if ($isNew) {
-                render('setup', ['createdKey' => $key, 'error' => '']);
+                render('setup', ['createdKey' => $key, 'error' => ''], $loaded);
             }
             Http::flash('Senha do painel atualizada.', 'ok');
             Http::redirect('dashboard');
@@ -100,7 +101,7 @@ try {
         render('setup', [
             'createdKey' => null,
             'error' => '',
-        ]);
+        ], $loaded);
     }
 
     if ($route === 'login') {
@@ -118,7 +119,7 @@ try {
             Http::flash('Cofre aberto.', 'ok');
             Http::redirect('dashboard');
         }
-        render('login', ['error' => '']);
+        render('login', ['error' => ''], $loaded);
     }
 
     if ($route === 'logout') {
@@ -137,7 +138,7 @@ try {
     $systems = $vault->listSystems($data);
 
     if ($route === '' || $route === 'dashboard') {
-        render('dashboard', ['systems' => $systems]);
+        render('dashboard', ['systems' => $systems], $loaded);
     }
 
     if ($route === 'system' && $method === 'POST') {
@@ -155,7 +156,7 @@ try {
         if ($system === null) {
             fail('Sistema não encontrado.');
         }
-        render('system', ['system' => $system, 'testResult' => []]);
+        render('system', ['system' => $system, 'testResult' => []], $loaded);
     }
 
     if ($route === 'apply' && $method === 'POST') {
@@ -207,17 +208,17 @@ try {
         render('system', [
             'system' => $system,
             'testResult' => ['ok' => $allOk, 'message' => implode(' | ', $lines)],
-        ]);
+        ], $loaded);
     }
 
     fail('Página não encontrada.');
 } catch (Throwable $e) {
     $message = $e->getMessage();
     if ($route === 'setup') {
-        render('setup', ['createdKey' => null, 'error' => $message]);
+        render('setup', ['createdKey' => null, 'error' => $message], $loaded);
     }
     if ($route === 'login') {
-        render('login', ['error' => $message]);
+        render('login', ['error' => $message], $loaded);
     }
     fail($message, Auth::isLogged() ? 'dashboard' : 'login');
 }

@@ -1,9 +1,11 @@
 <?php
 $title = $title ?? 'Cofre';
 $flash = $flash ?? null;
+$showSidebar = $showSidebar ?? false;
 /** @var string $title */
 /** @var string $content */
 /** @var array|null $flash */
+/** @var bool $showSidebar */
 $logado = Auth::isLogged();
 $uriAtual = (string)(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?? '/');
 $atual = 'painel';
@@ -48,7 +50,9 @@ h1,h2,h3{font-family:var(--fonte-titulo);line-height:1.2;font-weight:700;letter-
 h1{font-size:var(--txt-grande)}h2{font-size:1.18rem}h3{font-size:1.02rem}
 button,input,select,textarea{font:inherit}
 :where(a,button,input,select,textarea):focus-visible{outline:3px solid var(--marca-clara);outline-offset:2px}
-.app{display:grid;grid-template-columns:var(--largura-lateral) minmax(0,1fr);min-height:100vh}
+.app{display:grid;min-height:100vh}
+.app--with-sidebar{grid-template-columns:var(--largura-lateral) minmax(0,1fr)}
+.app--centered{grid-template-columns:1fr;place-items:center start}
 .lateral{background:var(--lateral);border-right:1px solid var(--borda);padding:18px 14px;display:flex;flex-direction:column;gap:20px;position:sticky;top:0;height:100vh;overflow:auto}
 .marca{display:flex;gap:10px;align-items:center;padding:6px;border-radius:var(--raio-peq)}
 .marca-logo{width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:12px;background:var(--degrade);box-shadow:0 6px 18px rgba(255,106,0,.22)}
@@ -62,10 +66,16 @@ button,input,select,textarea{font:inherit}
 .menu a[aria-current="page"]{background:var(--marca-suave);color:var(--marca-clara);box-shadow:inset 3px 0 0 var(--marca)}
 .lateral-rodape{margin-top:auto;padding-top:12px;border-top:1px solid var(--borda);color:var(--apagado);font-size:var(--txt-mini)}
 .conteudo{min-width:0;width:100%;max-width:1480px;padding:26px 30px 56px}
+.conteudo--centered{display:flex;flex-direction:column;align-items:center;max-width:560px;padding:40px 20px 60px}
+.brand-center{display:flex;flex-direction:column;align-items:center;gap:14px;margin-bottom:24px}
+.brand-center .marca-logo{width:72px;height:72px;border-radius:16px}
+.brand-center .marca-logo img{width:52px;height:52px}
+.brand-center strong{font-size:1.6rem}
+.brand-center small{font-size:var(--txt-peq);color:var(--suave)}
 .cabecalho{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start;justify-content:space-between;margin-bottom:20px}
 .cabecalho p{color:var(--suave);margin-top:4px}
 .cabecalho-acoes{display:flex;flex-wrap:wrap;gap:8px}
-.cartao{background:var(--superficie);border:1px solid var(--borda);border-radius:var(--raio);padding:20px;margin-bottom:18px;box-shadow:var(--sombra)}
+.cartao{background:var(--superficie);border:1px solid var(--borda);border-radius:var(--raio);padding:20px;margin-bottom:18px;box-shadow:var(--sombra);width:100%}
 .titulo-cartao{display:flex;align-items:center;gap:8px;margin-bottom:4px}
 .subtitulo-cartao{color:var(--suave);font-size:var(--txt-peq);margin-bottom:16px}
 .destaques{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:18px}
@@ -149,7 +159,7 @@ code,.mono{font-family:var(--fonte-codigo);font-size:.92em;padding:2px 6px;borde
 .ic-envio{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m22 2-7 20-4-9-9-4zM22 2 11 13'/%3E%3C/svg%3E")}
 .ic-arquivo{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h8'/%3E%3C/svg%3E")}
 @media(max-width:900px){
-  .app{grid-template-columns:1fr}
+  .app--with-sidebar{grid-template-columns:1fr}
   .lateral{position:static;height:auto;flex-direction:row;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;border-right:0;border-bottom:1px solid var(--borda);overflow:visible}
   .marca small,.lateral-rodape{display:none}
   .menu{flex-direction:row;overflow-x:auto}
@@ -162,31 +172,38 @@ code,.mono{font-family:var(--fonte-codigo);font-size:.92em;padding:2px 6px;borde
 </style>
 </head>
 <body>
-<div class="app">
-  <aside class="lateral">
-    <a class="marca" href="<?= Http::e(Http::url($logado ? 'dashboard' : '')) ?>" aria-label="Ir para o início">
+<div class="app <?= $showSidebar ? 'app--with-sidebar' : 'app--centered' ?>">
+  <?php if ($showSidebar): ?>
+    <aside class="lateral">
+      <a class="marca" href="<?= Http::e(Http::url($logado ? 'dashboard' : '')) ?>" aria-label="Ir para o início">
+        <span class="marca-logo"><img src="<?= Http::e(Http::url('assets/img/logo-wk.webp')) ?>" alt="Logo WK"></span>
+        <span><strong>wk-cofre</strong><small>Cofre central de segredos</small></span>
+      </a>
+      <?php if ($logado): ?>
+        <nav class="menu" aria-label="Cofre">
+          <p class="menu-rotulo">Cofre</p>
+          <a href="<?= Http::e(Http::url('dashboard')) ?>" <?= $atual === 'painel' ? 'aria-current="page"' : '' ?>><i class="ic ic-painel" aria-hidden="true"></i><span>Painel</span></a>
+          <a href="<?= Http::e(Http::url('dashboard')) ?>#novo-sistema"><i class="ic ic-mais" aria-hidden="true"></i><span>Novo sistema</span></a>
+          <a href="<?= Http::e(Http::url('dashboard')) ?>#sistemas" <?= $atual === 'sistemas' ? 'aria-current="page"' : '' ?>><i class="ic ic-pasta" aria-hidden="true"></i><span>Meus sistemas</span></a>
+        </nav>
+        <nav class="menu" aria-label="Sistema">
+          <p class="menu-rotulo">Sistema</p>
+          <a href="<?= Http::e(Http::url('dashboard')) ?>#como-funciona"><i class="ic ic-info" aria-hidden="true"></i><span>Como funciona</span></a>
+          <a href="<?= Http::e(Http::url('logout')) ?>"><i class="ic ic-sair" aria-hidden="true"></i><span>Sair</span></a>
+        </nav>
+      <?php endif; ?>
+      <div class="lateral-rodape">
+        <p><strong>WK Cofre</strong></p>
+        <p>Segredos trancados, sistemas tranquilos.</p>
+      </div>
+    </aside>
+  <?php else: ?>
+    <div class="brand-center" aria-hidden="true">
       <span class="marca-logo"><img src="<?= Http::e(Http::url('assets/img/logo-wk.webp')) ?>" alt="Logo WK"></span>
       <span><strong>wk-cofre</strong><small>Cofre central de segredos</small></span>
-    </a>
-    <?php if ($logado): ?>
-      <nav class="menu" aria-label="Cofre">
-        <p class="menu-rotulo">Cofre</p>
-        <a href="<?= Http::e(Http::url('dashboard')) ?>" <?= $atual === 'painel' ? 'aria-current="page"' : '' ?>><i class="ic ic-painel" aria-hidden="true"></i><span>Painel</span></a>
-        <a href="<?= Http::e(Http::url('dashboard')) ?>#novo-sistema"><i class="ic ic-mais" aria-hidden="true"></i><span>Novo sistema</span></a>
-        <a href="<?= Http::e(Http::url('dashboard')) ?>#sistemas" <?= $atual === 'sistemas' ? 'aria-current="page"' : '' ?>><i class="ic ic-pasta" aria-hidden="true"></i><span>Meus sistemas</span></a>
-      </nav>
-      <nav class="menu" aria-label="Sistema">
-        <p class="menu-rotulo">Sistema</p>
-        <a href="<?= Http::e(Http::url('dashboard')) ?>#como-funciona"><i class="ic ic-info" aria-hidden="true"></i><span>Como funciona</span></a>
-        <a href="<?= Http::e(Http::url('logout')) ?>"><i class="ic ic-sair" aria-hidden="true"></i><span>Sair</span></a>
-      </nav>
-    <?php endif; ?>
-    <div class="lateral-rodape">
-      <p><strong>WK Cofre</strong></p>
-      <p>Segredos trancados, sistemas tranquilos.</p>
     </div>
-  </aside>
-  <main class="conteudo">
+  <?php endif; ?>
+  <main class="conteudo <?= !$showSidebar ? 'conteudo--centered' : '' ?>">
     <?php if (!empty($flash)): ?>
       <div class="aviso <?= Http::e($flash['type']) ?>" role="status" aria-live="polite">
         <i class="ic <?= Http::e($iconeAviso) ?>" aria-hidden="true"></i><span><?= Http::e($flash['message']) ?></span>
