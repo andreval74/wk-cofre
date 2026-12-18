@@ -199,7 +199,7 @@ code,.mono{font-family:var(--fonte-codigo);font-size:.92em;padding:2px 6px;borde
       </div>
     </aside>
   <?php else: ?>
-    <div class="brand-center" aria-hidden="true">
+    <div class="brand-center">
       <img src="<?= Http::e(Http::asset('assets/img/logo-wk.webp')) ?>" alt="Logo WK" width="88" height="88">
       <span><strong>wk-cofre</strong><small>Cofre central</small></span>
     </div>
