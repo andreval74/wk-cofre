@@ -1,13 +1,21 @@
 <?php
 /** @var array $system */
 /** @var array $testResult */
-ob_start(); ?>
-<header class="cabecalho">
-  <div>
-    <h1>Editar sistema</h1>
-    <p>Preencha os dados e as chaves. Deixe o valor em branco para manter a chave salva. Marque “apagar” para remover.</p>
+ob_start();
+$layout = 'normal';
+$title = 'Editar sistema';
+?>
+<header class="cabecalho-tela">
+  <div class="cabecalho-marca">
+    <img src="<?= Http::e(Http::asset('assets/img/logo-wk.webp')) ?>" alt="Logo WK">
+    <span><strong>wk-cofre</strong><small>Cofre central</small></span>
   </div>
-  <div class="cabecalho-acoes"><a class="botao botao-peq botao-suave" href="<?= Http::e(Http::url('dashboard')) ?>"><i class="ic ic-seta-esq" aria-hidden="true"></i> Voltar</a></div>
+  <div class="cabecalho-titulo">
+    <h1>Editar sistema</h1>
+  </div>
+  <div class="cabecalho-acoes">
+    <a class="botao botao-peq botao-suave" href="<?= Http::e(Http::url('dashboard')) ?>"><i class="ic ic-seta-esq" aria-hidden="true"></i> Voltar</a>
+  </div>
 </header>
 
 <section class="cartao">

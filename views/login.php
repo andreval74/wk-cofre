@@ -1,6 +1,8 @@
 <?php
 /** @var string $error */
-ob_start(); ?>
+ob_start();
+$layout = 'centered';
+?>
 <section class="cartao quadro-login">
   <h1 class="titulo-cartao"><i class="ic ic-cadeado" aria-hidden="true"></i> Bem-vindo de volta</h1>
   <p class="subtitulo-cartao">Digite a senha do painel para abrir o cofre.</p>

@@ -1,7 +1,9 @@
 <?php
 /** @var string|null $createdKey */
 /** @var string $error */
-ob_start(); ?>
+ob_start();
+$layout = 'centered';
+?>
 <section class="cartao quadro-login">
   <h1 class="titulo-cartao"><i class="ic ic-cadeado" aria-hidden="true"></i> Primeira vez por aqui?</h1>
   <p class="subtitulo-cartao">Vamos criar a fechadura do cofre. É como escolher a senha do seu caderno secreto.</p>

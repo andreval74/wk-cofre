@@ -170,6 +170,10 @@ try {
         Http::redirect('system/' . rawurlencode($system['id']));
     }
 
+    if ($route === 'system' && $method === 'GET' && $id === '') {
+        render('system', ['system' => Systems::newSystem(), 'testResult' => []], $loaded);
+    }
+
     if ($route === 'system' && $method === 'GET' && $id !== '') {
         $system = $vault->findSystem($data, $id);
         if ($system === null) {

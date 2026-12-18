@@ -1,11 +1,10 @@
 <?php
 $title = $title ?? 'Cofre';
 $flash = $flash ?? null;
-$showSidebar = $showSidebar ?? false;
+$layout = $layout ?? 'normal';
 /** @var string $title */
 /** @var string $content */
 /** @var array|null $flash */
-/** @var bool $showSidebar */
 $logado = Auth::isLogged();
 $uriAtual = (string)(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?? '/');
 $atual = 'painel';
@@ -51,20 +50,7 @@ h1{font-size:var(--txt-grande)}h2{font-size:1.18rem}h3{font-size:1.02rem}
 button,input,select,textarea{font:inherit}
 :where(a,button,input,select,textarea):focus-visible{outline:3px solid var(--marca-clara);outline-offset:2px}
 .app{display:grid;min-height:100vh}
-.app--with-sidebar{grid-template-columns:var(--largura-lateral) minmax(0,1fr)}
-.app--centered{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:32px 20px}
-.lateral{background:var(--lateral);border-right:1px solid var(--borda);padding:18px 14px;display:flex;flex-direction:column;gap:20px;position:sticky;top:0;height:100vh;overflow:auto}
-.marca{display:flex;gap:10px;align-items:center;padding:6px;border-radius:var(--raio-peq)}
-.marca-logo{width:44px;height:44px;flex:none;display:grid;place-items:center}
-.marca-logo img{width:40px;height:40px;object-fit:contain}
-.marca strong{display:block;font-family:var(--fonte-titulo);font-size:1rem;line-height:1.2}
-.marca small{display:block;color:var(--apagado);font-size:var(--txt-mini);margin-top:2px}
-.menu{display:flex;flex-direction:column;gap:3px}
-.menu-rotulo{font-size:var(--txt-mini);text-transform:uppercase;letter-spacing:.1em;color:var(--apagado);font-weight:800;margin:0 10px 5px}
-.menu a{display:flex;align-items:center;gap:10px;min-height:40px;padding:9px 12px;border-radius:10px;color:var(--suave);font-weight:600;font-size:var(--txt-peq)}
-.menu a:hover{background:var(--elevada);color:var(--texto)}
-.menu a[aria-current="page"]{background:var(--marca-suave);color:var(--marca-clara);box-shadow:inset 3px 0 0 var(--marca)}
-.lateral-rodape{margin-top:auto;padding-top:12px;border-top:1px solid var(--borda);color:var(--apagado);font-size:var(--txt-mini)}
+.app--centered{grid-template-columns:1fr;place-items:center center;padding:32px 20px}
 .conteudo{min-width:0;width:100%;max-width:1480px;padding:26px 30px 56px}
 .conteudo--centered{display:flex;flex-direction:column;align-items:center;width:100%;max-width:560px;padding:0;margin:0}
 .conteudo--centered .cartao{margin-bottom:0}
@@ -73,6 +59,29 @@ button,input,select,textarea{font:inherit}
 .brand-center strong,.brand-center small{display:block;text-align:center}
 .brand-center strong{font-family:var(--fonte-titulo);font-size:1.6rem;line-height:1.2}
 .brand-center small{font-size:var(--txt-peq);color:var(--suave);margin-top:2px}
+
+/* Header padronizado: logo esquerda, título centro, ações direita */
+.cabecalho-tela{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--divisoria);margin-bottom:24px;background:var(--superficie);border-radius:var(--raio);box-shadow:var(--sombra)}
+.cabecalho-marca{display:flex;align-items:center;gap:10px;flex:none}
+.cabecalho-marca img{width:44px;height:44px;object-fit:contain;border-radius:10px}
+.cabecalho-marca strong{font-family:var(--fonte-titulo);font-size:1.25rem;display:block}
+.cabecalho-marca small{display:block;color:var(--apagado);font-size:var(--txt-mini);margin-top:2px}
+.cabecalho-titulo{text-align:center;flex:1}
+.cabecalho-titulo h1{font-size:1.4rem;margin:0}
+.cabecalho-acoes{display:flex;gap:10px;flex:none}
+
+/* Tabela de sistemas estilo API */
+.tabela-sistemas{width:100%;border-collapse:separate;border-spacing:0;margin-top:16px;background:var(--superficie);border:1px solid var(--borda);border-radius:var(--raio);overflow:hidden;box-shadow:var(--sombra)}
+.tabela-sistemas th{background:var(--elevada);color:var(--suave);font-size:var(--txt-mini);text-transform:uppercase;letter-spacing:.05em;padding:12px 14px;text-align:left;border-bottom:1px solid var(--divisoria);font-weight:800}
+.tabela-sistemas td{padding:12px 14px;border-bottom:1px solid var(--divisoria);color:var(--texto);font-size:var(--txt-peq);vertical-align:middle}
+.tabela-sistemas tr:last-child td{border-bottom:none}
+.tabela-sistemas tr:hover{background:var(--elevada-2)}
+.cor-sistema{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:middle;box-shadow:0 0 0 2px rgba(0,0,0,.25)}
+.cor-laranja{background:var(--tom-laranja)}.cor-azul{background:var(--tom-azul)}.cor-verde{background:var(--tom-verde)}.cor-amarelo{background:var(--tom-amarelo)}.cor-roxo{background:#a855f7}.cor-rosa{background:#ec4899}.cor-ciano{background:#06b6d4}
+.acoes-table{display:flex;gap:6px}
+.botao-modal{background:transparent;border:1px solid var(--borda-forte);color:var(--suave);padding:6px 10px;border-radius:8px;cursor:pointer;font-size:var(--txt-peq)}
+.botao-modal:hover{background:var(--elevada);color:var(--texto)}
+
 .cabecalho{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start;justify-content:space-between;margin-bottom:20px}
 .cabecalho p{color:var(--suave);margin-top:4px}
 .cabecalho-acoes{display:flex;flex-wrap:wrap;gap:8px}
@@ -160,95 +169,32 @@ code,.mono{font-family:var(--fonte-codigo);font-size:.92em;padding:2px 6px;borde
 .ic-envio{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m22 2-7 20-4-9-9-4zM22 2 11 13'/%3E%3C/svg%3E")}
 .ic-arquivo{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h8'/%3E%3C/svg%3E")}
 @media(max-width:900px){
-  .app--with-sidebar{grid-template-columns:1fr}
-  .lateral{position:static;height:auto;flex-direction:row;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;border-right:0;border-bottom:1px solid var(--borda);overflow:visible}
-  .marca small,.lateral-rodape{display:none}
-  .menu{flex-direction:row;overflow-x:auto}
-  .menu-rotulo{display:none}
-  .menu a{white-space:nowrap;min-height:36px}
+  .app--centered{padding:16px 14px}
   .conteudo{padding:18px 14px 44px}
+  .cabecalho-tela{flex-direction:column;gap:12px;align-items:flex-start}
+  .cabecalho-titulo{text-align:left}
+  .cabecalho-acoes{align-self:flex-end}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 @media(forced-colors:active){.menu a[aria-current="page"]{outline:2px solid CanvasText}}
-
- /* Tabela de sistemas estilo API */
- .tabela-sistemas{width:100%;border-collapse:separate;border-spacing:0;margin-top:16px;background:var(--superficie);border:1px solid var(--borda);border-radius:var(--raio);overflow:hidden;box-shadow:var(--sombra)}
- .tabela-sistemas th{background:var(--elevada);color:var(--suave);font-size:var(--txt-mini);text-transform:uppercase;letter-spacing:.05em;padding:12px 14px;text-align:left;border-bottom:1px solid var(--divisoria);font-weight:800}
- .tabela-sistemas td{padding:12px 14px;border-bottom:1px solid var(--divisoria);color:var(--texto);font-size:var(--txt-peq);vertical-align:middle}
- .tabela-sistemas tr:last-child td{border-bottom:none}
- .tabela-sistemas tr:hover{background:var(--elevada-2)}
- .cor-sistema{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:middle;box-shadow:0 0 0 2px rgba(0,0,0,.25)}
- .cor-laranja{background:var(--tom-laranja)}.cor-azul{background:var(--tom-azul)}.cor-verde{background:var(--tom-verde)}.cor-amarelo{background:var(--tom-amarelo)}.cor-roxo{background:#a855f7}.cor-rosa{background:#ec4899}.cor-ciano{background:#06b6d4}
- .acoes-table{display:flex;gap:6px}
- .botao-modal{background:transparent;border:1px solid var(--borda-forte);color:var(--suave);padding:6px 10px;border-radius:8px;cursor:pointer;font-size:var(--txt-peq)}
- .botao-modal:hover{background:var(--elevada);color:var(--texto)}
-
- /* Modal */
- .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:50;padding:20px;opacity:0;pointer-events:none;transition:opacity .2s}
- .modal-overlay.aberta{opacity:1;pointer-events:auto}
- .modal{background:var(--superficie);border:1px solid var(--borda);border-radius:var(--raio);width:100%;max-width:1000px;max-height:90vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.4);opacity:0;transform:translateY(-12px);transition:opacity .2s,transform .2s}
- .modal-overlay.aberta .modal{opacity:1;transform:none}
- .modal-cabecalho{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--divisoria)}
- .modal-titulo{font-family:var(--fonte-titulo);font-size:1.15rem;display:flex;align-items:center;gap:8px}
- .modal-fechar{background:transparent;border:none;color:var(--apagado);font-size:1.5rem;line-height:1;cursor:pointer;padding:0 4px}
- .modal-fechar:hover{color:var(--texto)}
- .modal-corpo{padding:20px}
- .modal-rodape{display:flex;justify-content:flex-end;gap:10px;padding:14px 20px;border-top:1px solid var(--divisoria);background:var(--elevada)}
- .form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-bottom:16px}
- .form-label{display:block;margin:6px 0 4px;color:var(--suave);font-size:var(--txt-peq);font-weight:600}
- .form-input, .form-select{width:100%;min-height:40px;padding:10px 12px;border:1px solid var(--borda-forte);border-radius:var(--raio-peq);background:var(--elevada);color:var(--texto);font-size:var(--txt-peq)}
- .form-input:focus,.form-select:focus{border-color:var(--marca);box-shadow:0 0 0 3px var(--marca-suave);outline:none}
- .form-textarea{width:100%;min-height:80px;padding:10px 12px;border:1px solid var(--borda-forte);border-radius:var(--raio-peq);background:var(--elevada);color:var(--texto);font:inherit;resize:vertical}
- .tabela-variaveis{width:100%;border-collapse:separate;border-spacing:0 6px;margin-top:10px}
- .tabela-variaveis th{text-align:left;padding:8px 10px;color:var(--suave);font-size:var(--txt-mini);font-weight:800;text-transform:uppercase;letter-spacing:.05em}
- .tabela-variaveis td{padding:10px;background:var(--elevada);border-radius:8px;color:var(--texto);font-size:var(--txt-peq);vertical-align:middle}
- .tabela-variaveis tr:hover td{background:var(--elevada-2)}
- .linha-variavel{display:flex;gap:8px;align-items:center}
- .btn-add-var{background:transparent;border:1px dashed var(--borda);color:var(--suave);padding:6px 12px;border-radius:8px;cursor:pointer;font-size:var(--txt-peq)}
- .btn-add-var:hover{color:var(--texto);border-color:var(--marca)}
- .modal-ajuda{margin-top:10px;font-size:var(--txt-mini);color:var(--apagado)}
 </style>
 </head>
 <body>
-<div class="app <?= $showSidebar ? 'app--with-sidebar' : 'app--centered' ?>">
-  <?php if ($showSidebar): ?>
-    <aside class="lateral">
-      <a class="marca" href="<?= Http::e(Http::url($logado ? 'dashboard' : '')) ?>" aria-label="Ir para o início">
-        <span class="marca-logo"><img src="<?= Http::e(Http::asset('assets/img/logo-wk.webp')) ?>" alt="Logo WK"></span>
-        <span><strong>wk-cofre</strong><small>Cofre central de segredos</small></span>
-      </a>
-      <?php if ($logado): ?>
-        <nav class="menu" aria-label="Cofre">
-          <p class="menu-rotulo">Cofre</p>
-          <a href="<?= Http::e(Http::url('dashboard')) ?>" <?= $atual === 'painel' ? 'aria-current="page"' : '' ?>><i class="ic ic-painel" aria-hidden="true"></i><span>Painel</span></a>
-          <a href="<?= Http::e(Http::url('dashboard')) ?>#novo-sistema"><i class="ic ic-mais" aria-hidden="true"></i><span>Novo sistema</span></a>
-          <a href="<?= Http::e(Http::url('dashboard')) ?>#sistemas" <?= $atual === 'sistemas' ? 'aria-current="page"' : '' ?>><i class="ic ic-pasta" aria-hidden="true"></i><span>Meus sistemas</span></a>
-        </nav>
-        <nav class="menu" aria-label="Sistema">
-          <p class="menu-rotulo">Sistema</p>
-          <a href="<?= Http::e(Http::url('dashboard')) ?>#como-funciona"><i class="ic ic-info" aria-hidden="true"></i><span>Como funciona</span></a>
-          <a href="<?= Http::e(Http::url('logout')) ?>"><i class="ic ic-sair" aria-hidden="true"></i><span>Sair</span></a>
-        </nav>
-      <?php endif; ?>
-      <div class="lateral-rodape">
-        <p><strong>WK Cofre</strong></p>
-        <p>Segredos trancados, sistemas tranquilos.</p>
-      </div>
-    </aside>
-  <?php else: ?>
-    <div class="brand-center">
+<div class="app <?= $layout === 'centered' ? 'app--centered' : '' ?>">
+  <?php if ($layout === 'centered'): ?>
+    <div class="brand-center" aria-hidden="true">
       <img src="<?= Http::e(Http::asset('assets/img/logo-wk.webp')) ?>" alt="Logo WK" width="88" height="88">
       <span><strong>wk-cofre</strong><small>Cofre central</small></span>
     </div>
   <?php endif; ?>
-  <main class="conteudo <?= !$showSidebar ? 'conteudo--centered' : '' ?>">
+  <main class="conteudo <?= $layout === 'centered' ? 'conteudo--centered' : '' ?>">
     <?php if (!empty($flash)): ?>
       <div class="aviso <?= Http::e($flash['type']) ?>" role="status" aria-live="polite">
         <i class="ic <?= Http::e($iconeAviso) ?>" aria-hidden="true"></i><span><?= Http::e($flash['message']) ?></span>
       </div>
     <?php endif; ?>
     <?= $content ?>
-    <p class="small muted" style="margin-top:18px;text-align:center">Cofre local · ©2026 · WebKeeper</p>
+    <p class="small muted" style="margin-top:30px;text-align:center">Cofre local · ©2026 · WebKeeper</p>
   </main>
 </div>
 </body>
