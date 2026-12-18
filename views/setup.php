@@ -3,8 +3,13 @@
 /** @var string $error */
 ob_start();
 $layout = 'centered';
+$title = 'Primeira vez';
 ?>
 <section class="cartao quadro-login">
+  <div class="logo-central">
+    <img src="<?= Http::e(Http::asset('assets/img/logo-wk.webp')) ?>" alt="Logo WK" width="48" height="48">
+    <div><strong>wk-cofre</strong><small>Cofre central</small></div>
+  </div>
   <h1 class="titulo-cartao"><i class="ic ic-cadeado" aria-hidden="true"></i> Primeira vez por aqui?</h1>
   <p class="subtitulo-cartao">Vamos criar a fechadura do cofre. É como escolher a senha do seu caderno secreto.</p>
   <?php if ($createdKey !== null): ?>
