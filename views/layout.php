@@ -57,15 +57,15 @@ button,input,select,textarea{font:inherit}
 .brand-center{display:flex;flex-direction:column;align-items:center;gap:6px;margin-bottom:18px}
 .brand-center img{width:88px;height:88px;object-fit:contain}
 .brand-center strong,.brand-center small{display:block;text-align:center}
-.brand-center strong{font-family:var(--fonte-titulo);font-size:1.6rem;line-height:1.2}
-.brand-center small{font-size:var(--txt-peq);color:var(--suave);margin-top:2px}
+.brand-center strong{font-family:var(--fonte-titulo);font-size:1.6rem;line-height:1.1}
+.brand-center small{display:block;color:var(--suave);font-size:var(--txt-peq);margin-top:2px}
 
 /* Header padronizado: logo esquerda, título centro, ações direita */
 .cabecalho-tela{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--divisoria);margin-bottom:24px;background:var(--superficie);border-radius:var(--raio);box-shadow:var(--sombra)}
 .cabecalho-marca{display:flex;align-items:center;gap:10px;flex:none}
 .cabecalho-marca img{width:44px;height:44px;object-fit:contain;border-radius:10px}
-.cabecalho-marca strong{font-family:var(--fonte-titulo);font-size:1.25rem}
-.cabecalho-marca small{display:inline;color:var(--apagado);font-size:var(--txt-mini);margin-left:6px}
+.cabecalho-marca strong{font-family:var(--fonte-titulo);font-size:1.35rem;display:block;line-height:1.1}
+.cabecalho-marca small{display:block;color:var(--apagado);font-size:var(--txt-mini);margin-top:2px}
 .cabecalho-titulo{text-align:center;flex:1}
 .cabecalho-titulo h1{font-size:1.4rem;margin:0}
 .cabecalho-acoes{display:flex;gap:10px;flex:none}
