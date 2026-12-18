@@ -1,0 +1,15 @@
+# Segredos — NUNCA versionar
+config/master.key
+storage/
+*.env.local
+*.env.local.bak
+secrets/
+*.key
+*.pem
+
+# Sistema operacional / editor
+.DS_Store
+Thumbs.db
+*.log
+.vscode/
+.idea/

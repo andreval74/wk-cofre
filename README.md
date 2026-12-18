@@ -1,0 +1,67 @@
+# wk-cofre — o cofre dos segredos
+
+Pense nele como um **cadeado** para as chaves dos seus sistemas.
+
+- O **cofre** guarda as chaves com criptografia (AES-256-GCM).
+- Cada sistema recebe um arquivo **`.env.local`** com as chaves prontas para usar.
+- O **GitHub nunca recebe esse arquivo**. Ele recebe só o `.env.example` (um molde com os nomes das chaves, sem valores).
+
+## Como rodar local (XAMPP)
+
+1. Abra `C:\xampp\htdocs\wk-cofre`.
+2. No navegador, entre em `http://localhost/wk-cofre/public/`.
+3. Na primeira vez, escolha uma senha do painel. O cofre cria sozinho uma **chave mestra** — guarde essa chave fora do GitHub.
+4. Clique em **+ Adicionar**, cadastre o sistema e cole as chaves.
+5. Clique em **Aplicar**. O cofre escreve `.env.local` na pasta do sistema e faz backup do anterior.
+
+Se preferir, use o PHP direto:
+
+```bat
+scripts\serve.bat
+```
+
+Depois entre em `http://127.0.0.1:8123/`.
+
+## HTTPS em produção
+
+Local pode ser `http://localhost`. Na internet, use **HTTPS** (certificado SSL). Se estiver atrás de proxy, ative a variável:
+
+```bat
+set COFRE_FORCE_HTTPS=1
+set COFRE_TRUST_PROXY=1
+```
+
+Use `COFRE_TRUST_PROXY=1` apenas se o painel estiver atrás de um proxy/reverse proxy de confiança. Assim o cofre aceita o cabeçalho `X-Forwarded-Proto` e marca o cookie da sessão como `Secure`.
+
+## Sistemas vendidos para clientes
+
+Marque **“Cliente (ele cadastra as dele)”**. Assim fica claro que as chaves não são suas: cada comprador coloca as próprias chaves no painel dele (ou no cofre dele) e aplica no site dele. Nunca compartilhe a sua chave mestra com o cliente.
+
+## Publicar sem vazar chaves
+
+O botão **Aplicar** escreve o `.env.local` no servidor onde o cofre está rodando e cria/ajusta:
+
+- `.env.local` → contém os segredos, ignorado pelo Git.
+- `.env.local.bak` → backup do arquivo anterior, ignorado pelo Git.
+- `.env.example` → molde sem valores, pode ir para o Git.
+- `.htaccess` e `.gitignore` → proteção extra dentro da pasta do sistema.
+
+Para hospedagem externa (GitHub Actions, Painel, cPanel etc.), use **variáveis de ambiente / Secrets do provedor**. O painel mostra o caminho do arquivo gerado; envie esse arquivo apenas por canal seguro, nunca por commit.
+
+## Regrinhas de ouro
+
+1. Nunca coloque chave em JavaScript do navegador.
+2. Nunca faça commit de `.env.local`, `config/master.key` nem `storage/vault.json`.
+3. Sempre use HTTPS para abrir o painel na internet.
+4. Se uma chave vazou, troque no fornecedor **antes** de tudo mais.
+
+## Estrutura
+
+```
+public/index.php   painel (único ponto de entrada)
+src/               lógica: criptografia, login, teste e aplicação
+views/             telas
+config/master.key  chave mestra (IGNORADA pelo Git)
+storage/vault.json cofre criptografado (IGNORADO pelo Git)
+scripts/serve.bat  servidor local de teste
+```

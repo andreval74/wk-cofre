@@ -1,0 +1,223 @@
+<?php
+declare(strict_types=1);
+
+error_reporting(E_ALL);
+ini_set('display_errors', '0');
+ini_set('log_errors', '1');
+
+foreach ([
+    'src/Http.php',
+    'src/Auth.php',
+    'src/Vault.php',
+    'src/Systems.php',
+    'src/Tester.php',
+    'src/Deployer.php',
+] as $file) {
+    require_once dirname(__DIR__) . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $file);
+}
+
+$root = dirname(__DIR__);
+$configDir = $root . DIRECTORY_SEPARATOR . 'config';
+$storageDir = $root . DIRECTORY_SEPARATOR . 'storage';
+foreach ([$configDir, $storageDir] as $dir) {
+    if (!is_dir($dir)) {
+        @mkdir($dir, 0700, true);
+    }
+}
+
+Auth::configureSession();
+$flash = Http::flash();
+$vault = new Vault($configDir, $storageDir);
+
+$forceHttps = getenv('COFRE_FORCE_HTTPS') === '1';
+$host = strtolower((string)($_SERVER['HTTP_HOST'] ?? ''));
+$localHost = in_array(explode(':', $host)[0], ['localhost', '127.0.0.1', '::1'], true);
+if ($forceHttps && !$localHost && !Http::isHttps()) {
+    $https = 'https://' . $host . ($_SERVER['REQUEST_URI'] ?? '/');
+    header('Location: ' . $https, true, 301);
+    exit;
+}
+
+$uriPath = (string)(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?? '/');
+$base = Http::baseUrl();
+if ($base !== '' && str_starts_with($uriPath, $base)) {
+    $uriPath = substr($uriPath, strlen($base));
+}
+$route = trim(str_replace('\\', '/', $uriPath), '/');
+$method = strtoupper((string)($_SERVER['REQUEST_METHOD'] ?? 'GET'));
+$id = '';
+if (preg_match('#^(system|test|apply|delete)/([^/]+)$#', $route, $m)) {
+    $route = $m[1];
+    $id = rawurldecode($m[2]);
+}
+
+$loaded = $vault->hasMasterKey();
+$master = $loaded ? trim((string)@file_get_contents($configDir . DIRECTORY_SEPARATOR . 'master.key')) : '';
+
+function render(string $view, array $vars = []): never
+{
+    extract($vars, EXTR_SKIP);
+    include dirname(__DIR__) . DIRECTORY_SEPARATOR . 'views' . DIRECTORY_SEPARATOR . $view . '.php';
+    exit;
+}
+
+function fail(string $message, string $where = 'dashboard'): never
+{
+    Http::flash($message, 'err');
+    Http::redirect($where);
+}
+
+try {
+    if (!$loaded || $route === 'setup') {
+        if ($route === 'setup' && $method === 'POST') {
+            Http::checkCsrf();
+            $password = Http::post('password');
+            $confirm = Http::post('confirm');
+            if (strlen($password) < 10) {
+                throw new RuntimeException('A senha precisa ter pelo menos 10 caracteres.');
+            }
+            if (!hash_equals($password, $confirm)) {
+                throw new RuntimeException('As duas senhas não são iguais.');
+            }
+            $isNew = !$vault->hasMasterKey();
+            if ($isNew) {
+                $key = $vault->createMasterKey();
+                $data = ['systems' => Systems::seedDefaults()];
+            } else {
+                $key = trim((string)@file_get_contents($configDir . DIRECTORY_SEPARATOR . 'master.key'));
+                $data = $vault->load($key);
+            }
+            $data['auth'] = ['password_hash' => password_hash($password, PASSWORD_DEFAULT), 'updated_at' => date('c')];
+            $vault->save($data, $key);
+            $_SESSION['logged'] = true;
+            $_SESSION['user'] = 'admin';
+            if ($isNew) {
+                render('setup', ['createdKey' => $key, 'error' => '']);
+            }
+            Http::flash('Senha do painel atualizada.', 'ok');
+            Http::redirect('dashboard');
+        }
+        render('setup', [
+            'createdKey' => null,
+            'error' => '',
+        ]);
+    }
+
+    if ($route === 'login') {
+        if ($method === 'POST') {
+            Http::checkCsrf();
+            if (Auth::tooManyFailures()) {
+                throw new RuntimeException('Muitas tentativas erradas. Recarregue a página.');
+            }
+            $data = $vault->load(trim((string)@file_get_contents($configDir . DIRECTORY_SEPARATOR . 'master.key')));
+            $hash = (string)($data['auth']['password_hash'] ?? '');
+            if ($hash === '' || !Auth::login(Http::post('password'), $hash)) {
+                Auth::registerFailure();
+                throw new RuntimeException('Senha errada. Tente de novo.');
+            }
+            Http::flash('Cofre aberto.', 'ok');
+            Http::redirect('dashboard');
+        }
+        render('login', ['error' => '']);
+    }
+
+    if ($route === 'logout') {
+        Auth::logout();
+        Http::redirect('login');
+    }
+
+    if (!Auth::isLogged()) {
+        Http::redirect('login');
+    }
+    if ($master === '') {
+        Http::redirect('setup');
+    }
+
+    $data = $vault->load($master);
+    $systems = $vault->listSystems($data);
+
+    if ($route === '' || $route === 'dashboard') {
+        render('dashboard', ['systems' => $systems]);
+    }
+
+    if ($route === 'system' && $method === 'POST') {
+        Http::checkCsrf();
+        $existing = $id !== '' ? $vault->findSystem($data, $id) : null;
+        $system = Systems::normalize($_POST, $existing);
+        $data = $vault->upsertSystem($data, $system);
+        $vault->save($data, $master);
+        Http::flash('Sistema salvo no cofre.', 'ok');
+        Http::redirect('system/' . rawurlencode($system['id']));
+    }
+
+    if ($route === 'system' && $method === 'GET' && $id !== '') {
+        $system = $vault->findSystem($data, $id);
+        if ($system === null) {
+            fail('Sistema não encontrado.');
+        }
+        render('system', ['system' => $system, 'testResult' => []]);
+    }
+
+    if ($route === 'apply' && $method === 'POST') {
+        Http::checkCsrf();
+        $system = $vault->findSystem($data, $id);
+        if ($system === null) {
+            fail('Sistema não encontrado.');
+        }
+        if (isset($_POST['name'])) {
+            $system = Systems::normalize($_POST, $system);
+            $data = $vault->upsertSystem($data, $system);
+            $vault->save($data, $master);
+        }
+        $result = (new Deployer())->apply($system, $root);
+        Http::flash('Aplicado! Arquivo: ' . $result['env_local'] . ' (' . $result['vars'] . ' variáveis). Backup do anterior mantido.', 'ok');
+        Http::redirect('system/' . rawurlencode($id));
+    }
+
+    if ($route === 'delete' && $method === 'POST') {
+        Http::checkCsrf();
+        $data = $vault->deleteSystem($data, $id);
+        $vault->save($data, $master);
+        Http::flash('Sistema removido do cofre. Os arquivos no site não foram apagados.', 'ok');
+        Http::redirect('dashboard');
+    }
+
+    if ($route === 'test' && $method === 'GET') {
+        $system = $vault->findSystem($data, $id);
+        if ($system === null) {
+            fail('Sistema não encontrado.');
+        }
+        $lines = [];
+        $allOk = true;
+        foreach (($system['vars'] ?? []) as $name => $meta) {
+            $service = (string)($meta['service'] ?? 'custom');
+            $value = (string)($meta['value'] ?? '');
+            if ($value === '') {
+                $lines[] = $name . ': chave vazia (nada para testar).';
+                continue;
+            }
+            $result = Tester::test($service, $value);
+            $allOk = $allOk && $result['ok'];
+            $lines[] = Systems::serviceLabel($service) . ' (' . Http::mask($value) . '): ' . $result['message'];
+        }
+        if ($lines === []) {
+            $lines[] = 'Este sistema ainda não tem chaves cadastradas.';
+            $allOk = false;
+        }
+        render('system', [
+            'system' => $system,
+            'testResult' => ['ok' => $allOk, 'message' => implode(' | ', $lines)],
+        ]);
+    }
+
+    fail('Página não encontrada.');
+} catch (Throwable $e) {
+    $message = $e->getMessage();
+    if ($route === 'setup') {
+        render('setup', ['createdKey' => null, 'error' => $message]);
+    }
+    if ($route === 'login') {
+        render('login', ['error' => $message]);
+    }
+    fail($message, Auth::isLogged() ? 'dashboard' : 'login');
+}

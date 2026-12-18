@@ -1,0 +1,17 @@
+# wk-cofre: se este pasta for servida diretamente, bloquear arquivos internos
+<IfModule mod_authz_core.c>
+    <FilesMatch "(^|/)(master\.key|vault\.json)$">
+        Require all denied
+    </FilesMatch>
+</IfModule>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(config|storage|src|views|scripts)(/|$) - [F,L]
+</IfModule>
+
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "DENY"
+    Header always set Referrer-Policy "no-referrer"
+</IfModule>
