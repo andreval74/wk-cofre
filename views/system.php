@@ -9,7 +9,7 @@ $title = 'Editar sistema';
   <div class="cabecalho-marca">
     <a href="<?= Http::e(Http::url('dashboard')) ?>">
       <img src="<?= Http::e(Http::asset('assets/img/logo-wk.webp')) ?>" alt="Logo WK">
-      <span><strong>wk-cofre</strong><small>Cofre central</small></span>
+      <div class="cabecalho-marca-text"><strong>wk-cofre</strong><small>Cofre central</small></div>
     </a>
   </div>
   <div class="cabecalho-titulo">

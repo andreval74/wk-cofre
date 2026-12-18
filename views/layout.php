@@ -56,15 +56,17 @@ button,input,select,textarea{font:inherit}
 .conteudo--centered .cartao{margin-bottom:0}
 .brand-center{display:flex;flex-direction:row;align-items:center;gap:12px;margin-bottom:18px}
 .brand-center img{width:48px;height:48px;object-fit:contain;border-radius:10px}
-.brand-center strong{font-family:var(--fonte-titulo);font-size:1.6rem;display:block;line-height:1.1}
-.brand-center small{display:block;color:var(--suave);font-size:var(--txt-peq);margin-top:4px}
+.brand-center-text{display:flex;flex-direction:column;justify-content:center}
+.brand-center strong{font-family:var(--fonte-titulo);font-size:1.6rem;display:block;line-height:1.1;margin:0}
+.brand-center small{display:block;color:var(--suave);font-size:var(--txt-peq);margin-top:4px;margin:0}
 
 /* Header padronizado: logo esquerda, título centro, ações direita */
 .cabecalho-tela{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--divisoria);margin-bottom:24px;background:var(--superficie);border-radius:var(--raio);box-shadow:var(--sombra)}
 .cabecalho-marca{display:flex;align-items:center;gap:12px;flex:none}
 .cabecalho-marca img{width:48px;height:48px;object-fit:contain;border-radius:10px}
-.cabecalho-marca strong{font-family:var(--fonte-titulo);font-size:1.5rem;display:block;line-height:1.1}
-.cabecalho-marca small{display:block;color:var(--apagado);font-size:var(--txt-peq);margin-top:4px}
+.cabecalho-marca-text{display:flex;flex-direction:column;justify-content:center}
+.cabecalho-marca strong{font-family:var(--fonte-titulo);font-size:1.5rem;display:block;line-height:1.1;margin:0}
+.cabecalho-marca small{display:block;color:var(--apagado);font-size:var(--txt-peq);margin-top:4px;margin:0}
 .cabecalho-titulo{text-align:center;flex:1}
 .cabecalho-titulo h1{font-size:1.4rem;margin:0}
 .cabecalho-acoes{display:flex;gap:10px;flex:none}
@@ -182,8 +184,8 @@ code,.mono{font-family:var(--fonte-codigo);font-size:.92em;padding:2px 6px;borde
 <div class="app <?= $layout === 'centered' ? 'app--centered' : '' ?>">
   <?php if ($layout === 'centered'): ?>
     <div class="brand-center" aria-hidden="true">
-      <img src="<?= Http::e(Http::asset('assets/img/logo-wk.webp')) ?>" alt="Logo WK" width="88" height="88">
-      <span><strong>wk-cofre</strong><small>Cofre central</small></span>
+      <img src="<?= Http::e(Http::asset('assets/img/logo-wk.webp')) ?>" alt="Logo WK" width="48" height="48">
+      <div class="brand-center-text"><strong>wk-cofre</strong><small>Cofre central</small></div>
     </div>
   <?php endif; ?>
   <main class="conteudo <?= $layout === 'centered' ? 'conteudo--centered' : '' ?>">
