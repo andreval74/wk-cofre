@@ -22,6 +22,19 @@ scripts\serve.bat
 
 Depois entre em `http://127.0.0.1:8123/`.
 
+## Hostinger / hospedagem compartilhada
+
+Se o domínio estiver apontado para a **raiz** do projeto, basta acessar `/`: existe um `index.php` na raiz que redireciona o carregamento para `public/index.php`.
+
+Se você puder escolher o **document root**, aponte diretamente para a pasta `public/` — é o caminho mais limpo.
+
+Se aparecer **403**, confira:
+
+1. O `index.php` da raiz (ou de `public/`) existe e tem permissão de leitura.
+2. O document root não está apontando para uma pasta acima do projeto.
+3. O `.htaccess` da Hostinger não está sobrescrevendo o nosso. Regras importantes: `RewriteEngine On` e `RewriteRule ^ index.php [QSA,L]` dentro de `public/.htaccess`.
+4. SSL está ativo e, se houver proxy/reverse proxy, use `COFRE_TRUST_PROXY=1`.
+
 ## HTTPS em produção
 
 Local pode ser `http://localhost`. Na internet, use **HTTPS** (certificado SSL). Se estiver atrás de proxy, ative a variável:
