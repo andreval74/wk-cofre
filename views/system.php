@@ -18,7 +18,7 @@ ob_start(); ?>
       <i class="ic <?= $testResult['ok'] ? 'ic-check' : 'ic-alerta' ?>" aria-hidden="true"></i><span><?= Http::e($testResult['message']) ?></span>
     </div>
   <?php endif; ?>
-  <form method="post" action="<?= Http::e(Http::url('system/save')) ?>">
+  <form method="post" action="<?= Http::e(Http::url('system')) ?>">
     <input type="hidden" name="csrf" value="<?= Http::e(Http::csrfToken()) ?>">
     <input type="hidden" name="id" value="<?= Http::e($system['id']) ?>">
     <div class="campos">

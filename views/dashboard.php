@@ -49,7 +49,7 @@ foreach ($systems as $s) {
 <section class="cartao" id="novo-sistema">
   <h2 class="titulo-cartao"><i class="ic ic-mais" aria-hidden="true"></i> Adicionar sistema</h2>
   <p class="subtitulo-cartao">O id é o nome curto usado nos endereços do painel, como <code>wk-analise</code>.</p>
-  <form method="post" action="<?= Http::e(Http::url('system/save')) ?>">
+  <form method="post" action="<?= Http::e(Http::url('system')) ?>">
     <input type="hidden" name="csrf" value="<?= Http::e(Http::csrfToken()) ?>">
     <div class="campos">
       <div><label for="new_id">Id do sistema</label><input id="new_id" name="id" required placeholder="wk-analise" autocapitalize="none" autocorrect="off" spellcheck="false"></div>
