@@ -271,12 +271,35 @@ function confirmarApagarVariavel(btn, nomeVariavel){
   }
 }
 
-function salvarSistema(aplicar){
+async function salvarSistema(aplicar){
   const id = document.getElementById('modal-id').value;
-  form.action = aplicar
+  const url = aplicar
     ? '<?= Http::e(Http::url('apply/')) ?>' + encodeURIComponent(id)
     : '<?= Http::e(Http::url('system')) ?>';
-  form.submit();
+
+  const btns = modal.querySelectorAll('button');
+  btns.forEach(b => b.disabled = true);
+
+  try {
+    const formData = new FormData(form);
+    const resposta = await fetch(url, {
+      method: 'POST',
+      body: formData,
+      headers: { 'X-Requested-With': 'XMLHttpRequest' },
+      credentials: 'same-origin'
+    });
+
+    if (!resposta.ok) {
+      const texto = await resposta.text();
+      throw new Error('Erro ao salvar: ' + (resposta.status || 'desconhecido'));
+    }
+
+    fecharModal();
+    window.location.href = '<?= Http::e(Http::url('dashboard')) ?>';
+  } catch (erro) {
+    alert(erro.message);
+    btns.forEach(b => b.disabled = false);
+  }
 }
 
 // Fecha modal clicando fora

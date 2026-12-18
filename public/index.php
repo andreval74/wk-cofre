@@ -162,6 +162,11 @@ try {
         $data = $vault->upsertSystem($data, $system);
         $vault->save($data, $master);
         Http::flash('Sistema salvo no cofre.', 'ok');
+        if (isset($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest') {
+            header('Content-Type: application/json');
+            echo json_encode(['ok' => true, 'message' => 'Sistema salvo no cofre.', 'id' => $system['id']]);
+            exit;
+        }
         Http::redirect('system/' . rawurlencode($system['id']));
     }
 
@@ -186,6 +191,11 @@ try {
         }
         $result = (new Deployer())->apply($system, $root);
         Http::flash('Aplicado! Arquivo: ' . $result['env_local'] . ' (' . $result['vars'] . ' variáveis). Backup do anterior mantido.', 'ok');
+        if (isset($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest') {
+            header('Content-Type: application/json');
+            echo json_encode(['ok' => true, 'message' => 'Aplicado! Arquivo: ' . $result['env_local'] . ' (' . $result['vars'] . ' variáveis).']);
+            exit;
+        }
         Http::redirect('system/' . rawurlencode($id));
     }
 
@@ -193,6 +203,11 @@ try {
         Http::checkCsrf();
         $data = $vault->deleteSystem($data, $id);
         $vault->save($data, $master);
+        if (isset($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest') {
+            header('Content-Type: application/json');
+            echo json_encode(['ok' => true, 'message' => 'Sistema removido do cofre.']);
+            exit;
+        }
         Http::flash('Sistema removido do cofre. Os arquivos no site não foram apagados.', 'ok');
         Http::redirect('dashboard');
     }
