@@ -186,7 +186,7 @@ code,.mono{font-family:var(--fonte-codigo);font-size:.92em;padding:2px 6px;borde
  /* Modal */
  .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:50;padding:20px;opacity:0;pointer-events:none;transition:opacity .2s}
  .modal-overlay.aberta{opacity:1;pointer-events:auto}
- .modal{background:var(--superficie);border:1px solid var(--borda);border-radius:var(--raio);width:100%;max-width:720px;max-height:90vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.4);opacity:0;transform:translateY(-12px);transition:opacity .2s,transform .2s}
+ .modal{background:var(--superficie);border:1px solid var(--borda);border-radius:var(--raio);width:100%;max-width:1000px;max-height:90vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.4);opacity:0;transform:translateY(-12px);transition:opacity .2s,transform .2s}
  .modal-overlay.aberta .modal{opacity:1;transform:none}
  .modal-cabecalho{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--divisoria)}
  .modal-titulo{font-family:var(--fonte-titulo);font-size:1.15rem;display:flex;align-items:center;gap:8px}

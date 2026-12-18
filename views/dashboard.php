@@ -162,7 +162,7 @@ foreach ($systems as $i => $s) {
             <th style="width:30%">Nome (ex.: GROQ_API_KEY)</th>
             <th style="width:25%">Serviço</th>
             <th style="width:35%">Valor secreto</th>
-            <th style="width:10%">Apagar?</th>
+            <th style="width:10%;text-align:center">Apagar</th>
           </tr></thead>
           <tbody id="modal-vars-tbody">
           </tbody>
@@ -230,11 +230,14 @@ function addVariavelModal(name='', service='custom', value='', deleteChecked=fal
   for (const [key, label] of Object.entries(servicos)) {
     optionsHtml += `<option value="${key}"${service === key ? ' selected' : ''}>${label}</option>`;
   }
+  const lixeiraHtml = deleteChecked
+    ? '<span style="color:var(--erro)" title="Variável marcada para exclusão"><i class="ic ic-lixeira" aria-hidden="true"></i> apagada</span>'
+    : `<button class="botao-modal" type="button" onclick="confirmarApagarVariavel(this, '${escapeHtml(name)}')" title="Apagar variável"><i class="ic ic-lixeira" aria-hidden="true"></i></button>`;
   tr.innerHTML = `
     <td><input name="var_name[]" class="mono" value="${escapeHtml(name)}" placeholder="GROQ_API_KEY" autocapitalize="none" autocorrect="off" spellcheck="false"></td>
     <td><select name="var_service[]">${optionsHtml}</select></td>
     <td><input name="var_value[]" type="password" autocomplete="new-password" value="${escapeHtml(value)}" placeholder="cole a chave aqui"></td>
-    <td style="width:80px;text-align:center"><input name="var_delete[]" type="checkbox" value="1"${deleteChecked ? ' checked' : ''} style="width:auto"></td>
+    <td style="width:80px;text-align:center">${lixeiraHtml}</td>
   `;
   tbody.appendChild(tr);
 }
@@ -243,6 +246,29 @@ function escapeHtml(text){
   const div = document.createElement('div');
   div.textContent = text;
   return div.innerHTML;
+}
+
+function confirmarApagarVariavel(btn, nomeVariavel){
+  const confirma = prompt(`Para apagar a variável "${nomeVariavel}", digite o nome dela exatamente:`);
+  if (confirma === nomeVariavel) {
+    const tr = btn.closest('tr');
+    // Esconde a linha e marca para exclusão via input hidden
+    tr.style.display = 'none';
+    btn.style.display = 'none';
+    const info = document.createElement('span');
+    info.style.color = 'var(--erro)';
+    info.innerHTML = '<i class="ic ic-lixeira" aria-hidden="true"></i> marcada para exclusão';
+    btn.parentNode.appendChild(info);
+    // Adiciona input hidden para enviar var_delete no submit
+    const inputs = tr.querySelectorAll('input, select');
+    const nameInput = inputs[0];
+    const hidden = document.createElement('input');
+    hidden.type = 'hidden';
+    hidden.name = 'var_delete[]';
+    hidden.value = '1';
+    // Insende depois do input de nome para manter correspondência de índice
+    nameInput.after(hidden);
+  }
 }
 
 function salvarSistema(aplicar){
