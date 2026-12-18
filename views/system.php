@@ -2,21 +2,29 @@
 /** @var array $system */
 /** @var array $testResult */
 ob_start(); ?>
-<div class="card">
-  <h1>Editar sistema</h1>
-  <p class="muted">Preencha os dados e as chaves. Deixe o valor em branco para manter a chave que já está salva. Marque “apagar” para remover.</p>
+<header class="cabecalho">
+  <div>
+    <h1>Editar sistema</h1>
+    <p>Preencha os dados e as chaves. Deixe o valor em branco para manter a chave salva. Marque “apagar” para remover.</p>
+  </div>
+  <div class="cabecalho-acoes"><a class="botao botao-peq botao-suave" href="<?= Http::e(Http::url('dashboard')) ?>"><i class="ic ic-seta-esq" aria-hidden="true"></i> Voltar</a></div>
+</header>
+
+<section class="cartao">
+  <h2 class="titulo-cartao"><i class="ic ic-ajustes" aria-hidden="true"></i> <?= Http::e($system['name'] ?: $system['id']) ?> <span class="etiqueta mono"><?= Http::e($system['id']) ?></span></h2>
+  <p class="subtitulo-cartao">O endereço e a pasta dizem onde o sistema vive; as chaves ficam trancadas no cofre.</p>
   <?php if (!empty($testResult)): ?>
-    <div class="flash <?= $testResult['ok'] ? 'ok' : 'err' ?>"><?= Http::e($testResult['message']) ?></div>
+    <div class="aviso <?= $testResult['ok'] ? 'ok' : 'err' ?>" role="status" aria-live="polite">
+      <i class="ic <?= $testResult['ok'] ? 'ic-check' : 'ic-alerta' ?>" aria-hidden="true"></i><span><?= Http::e($testResult['message']) ?></span>
+    </div>
   <?php endif; ?>
   <form method="post" action="<?= Http::e(Http::url('system/save')) ?>">
     <input type="hidden" name="csrf" value="<?= Http::e(Http::csrfToken()) ?>">
     <input type="hidden" name="id" value="<?= Http::e($system['id']) ?>">
-    <div class="row">
+    <div class="campos">
       <div><label for="name">Nome</label><input id="name" name="name" value="<?= Http::e($system['name']) ?>" required></div>
-      <div><label for="domain">Domínio / endereço</label><input id="domain" name="domain" value="<?= Http::e($system['domain']) ?>" placeholder="https://wk-exemplo.webkeeper.com.br"></div>
-    </div>
-    <div class="row">
-      <div><label for="target_dir">Pasta do sistema no servidor</label><input id="target_dir" name="target_dir" class="mono" value="<?= Http::e($system['target_dir']) ?>" placeholder="C:\xampp\htdocs\wk-analise"></div>
+      <div><label for="domain">Domínio / endereço</label><input id="domain" name="domain" value="<?= Http::e($system['domain']) ?>" placeholder="https://wk-exemplo.webkeeper.com.br" autocapitalize="none" autocorrect="off" spellcheck="false"></div>
+      <div><label for="target_dir">Pasta do sistema no servidor</label><input id="target_dir" name="target_dir" class="mono" value="<?= Http::e($system['target_dir']) ?>" placeholder="C:\xampp\htdocs\wk-analise" autocapitalize="none" autocorrect="off" spellcheck="false"></div>
       <div><label for="owner">De quem são as chaves?</label>
         <select id="owner" name="owner">
           <option value="minha" <?= ($system['owner'] ?? 'minha') === 'minha' ? 'selected' : '' ?>>Minhas (eu administro)</option>
@@ -28,44 +36,50 @@ ob_start(); ?>
     <textarea id="notes" name="notes" placeholder="Ex.: sistema vendido para o cliente João, chave renovada em 12/2026"><?= Http::e($system['notes']) ?></textarea>
 
     <div class="hr"></div>
-    <h2>Chaves e variáveis</h2>
+    <h3 class="titulo-cartao"><i class="ic ic-chave" aria-hidden="true"></i> Chaves e variáveis</h3>
+    <p class="subtitulo-cartao">Cada linha vira uma linha do <code>.env.local</code> quando você aplicar.</p>
+    <div style="overflow-x:auto">
     <table id="vars-table">
-      <thead><tr><th>Nome (ex.: GROQ_API_KEY)</th><th>Serviço</th><th>Valor secreto</th><th>Apagar?</th></tr></thead>
+      <thead><tr>
+        <th id="th-var-name" scope="col">Nome (ex.: GROQ_API_KEY)</th>
+        <th id="th-var-service" scope="col">Serviço</th>
+        <th id="th-var-value" scope="col">Valor secreto</th>
+        <th id="th-var-delete" scope="col">Apagar?</th>
+      </tr></thead>
       <tbody>
       <?php foreach (($system['vars'] ?? []) as $name => $meta): ?>
         <tr>
-          <td><input name="var_name[]" class="mono" value="<?= Http::e($name) ?>"></td>
-          <td><select name="var_service[]"><?= self::serviceOptions((string)($meta['service'] ?? 'custom')) ?></select></td>
-          <td><input name="var_value[]" type="password" autocomplete="new-password" placeholder="<?= Http::e(Http::mask((string)($meta['value'] ?? ''))) ?>"></td>
-          <td style="width:70px"><input name="var_delete[]" type="checkbox" value="1" style="width:auto"></td>
+          <td><input name="var_name[]" class="mono" value="<?= Http::e($name) ?>" aria-labelledby="th-var-name" autocapitalize="none" autocorrect="off" spellcheck="false"></td>
+          <td><select name="var_service[]" aria-labelledby="th-var-service"><?= serviceOptions((string)($meta['service'] ?? 'custom')) ?></select></td>
+          <td><input name="var_value[]" type="password" autocomplete="new-password" aria-labelledby="th-var-value" placeholder="<?= Http::e(Http::mask((string)($meta['value'] ?? ''))) ?>"></td>
+          <td style="width:80px"><input name="var_delete[]" type="checkbox" value="1" style="width:auto;min-height:24px" aria-labelledby="th-var-delete"></td>
         </tr>
       <?php endforeach; ?>
       <tr class="addrow">
-        <td><input name="var_name[]" class="mono" placeholder="GROQ_API_KEY"></td>
-        <td><select name="var_service[]"><?= self::serviceOptions('groq') ?></select></td>
-        <td><input name="var_value[]" type="password" autocomplete="new-password" placeholder="cole a chave aqui"></td>
+        <td><input name="var_name[]" class="mono" placeholder="GROQ_API_KEY" aria-labelledby="th-var-name" autocapitalize="none" autocorrect="off" spellcheck="false"></td>
+        <td><select name="var_service[]" aria-labelledby="th-var-service"><?= serviceOptions('groq') ?></select></td>
+        <td><input name="var_value[]" type="password" autocomplete="new-password" aria-labelledby="th-var-value" placeholder="cole a chave aqui"></td>
         <td></td>
       </tr>
       </tbody>
     </table>
-    <p class="small muted" style="margin:8px 0"><button class="btn ghost small" type="button" onclick="addRow()">+ Adicionar outra linha</button></p>
+    </div>
+    <p class="small muted" style="margin:10px 0"><button class="botao botao-peq botao-suave" type="button" onclick="addRow()"><i class="ic ic-mais" aria-hidden="true"></i> Adicionar outra linha</button></p>
     <div class="hr"></div>
-    <div class="actions">
-      <button type="submit">💾 Salvar no cofre</button>
-      <a class="btn ghost" href="<?= Http::e(Http::url('dashboard')) ?>">Voltar</a>
-      <form method="post" action="<?= Http::e(Http::url('apply/' . rawurlencode($system['id']))) ?>">
-        <input type="hidden" name="csrf" value="<?= Http::e(Http::csrfToken()) ?>">
-        <button class="ok" type="submit">🚀 Salvar e aplicar no site</button>
-      </form>
+    <div class="acoes">
+      <button class="botao botao-primario" type="submit"><i class="ic ic-cadeado" aria-hidden="true"></i> Salvar no cofre</button>
+      <a class="botao botao-suave" href="<?= Http::e(Http::url('dashboard')) ?>">Voltar</a>
+      <button class="botao botao-sucesso" type="submit" formaction="<?= Http::e(Http::url('apply/' . rawurlencode($system['id']))) ?>"><i class="ic ic-envio" aria-hidden="true"></i> Salvar e aplicar no site</button>
     </div>
   </form>
-</div>
+</section>
 <script>
 function addRow(){
   const tbody = document.querySelector('#vars-table tbody');
-  const row = tbody.querySelector('tr.addrow').cloneNode(true);
-  row.querySelectorAll('input').forEach(i => i.value = '');
-  tbody.insertBefore(row, tbody.querySelector('tr.addrow'));
+  const template = tbody.querySelector('tr.addrow');
+  const row = template.cloneNode(true);
+  row.querySelectorAll('input,select').forEach(function(el){ el.value = ''; });
+  tbody.insertBefore(row, template);
 }
 </script>
 <?php
