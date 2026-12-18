@@ -26,8 +26,10 @@ foreach ($systems as $i => $s) {
 ?>
 <header class="cabecalho-tela">
   <div class="cabecalho-marca">
-    <img src="<?= Http::e(Http::asset('assets/img/logo-wk.webp')) ?>" alt="Logo WK">
-    <span><strong>wk-cofre</strong><small>Cofre central</small></span>
+    <a href="<?= Http::e(Http::url('dashboard')) ?>">
+      <img src="<?= Http::e(Http::asset('assets/img/logo-wk.webp')) ?>" alt="Logo WK">
+      <span><strong>wk-cofre</strong><small>Cofre central</small></span>
+    </a>
   </div>
   <div class="cabecalho-titulo">
     <h1>Seus sistemas</h1>
@@ -64,9 +66,8 @@ foreach ($systems as $i => $s) {
       <thead>
         <tr>
           <th style="width:40px">Cor</th>
-          <th style="width:170px">Nome</th>
+          <th style="width:200px">Nome / Site</th>
           <th style="width:150px">ID</th>
-          <th style="width:280px">Domínio / endereço</th>
           <th style="width:200px">Pasta do sistema</th>
           <th style="width:90px;text-align:center">Chaves</th>
           <th style="width:110px">Dono</th>
@@ -85,9 +86,15 @@ foreach ($systems as $i => $s) {
         ?>
         <tr>
           <td style="text-align:center"><span class="cor-sistema cor-<?= $cor ?>"></span></td>
-          <td><?= Http::e($system['name'] ?: $id) ?></td>
+          <td>
+            <div style="font-weight:700"><?= Http::e($system['name'] ?: $id) ?></div>
+            <?php if (!empty($system['domain'])): ?>
+              <a href="<?= Http::e($system['domain']) ?>" target="_blank" style="color:var(--marca-clara);font-size:var(--txt-mini);text-decoration:underline"><i class="ic ic-site" aria-hidden="true"></i> <?= Http::e($system['domain']) ?></a>
+            <?php else: ?>
+              <span class="muted" style="font-size:var(--txt-mini)">— sem domínio —</span>
+            <?php endif; ?>
+          </td>
           <td><span class="mono"><?= Http::e($id) ?></span></td>
-          <td><?= !empty($system['domain']) ? Http::e($system['domain']) : '<span class="muted">—</span>' ?></td>
           <td><?= !empty($system['target_dir']) ? '<span class="mono">' . Http::e($system['target_dir']) . '</span>' : '<span class="muted">—</span>' ?></td>
           <td><span class="etiqueta <?= count($vars) > 0 ? 'ok' : '' ?>" style="display:inline-block;text-align:center;width:100%"><?= count($vars) ?></span></td>
           <td><span class="etiqueta <?= $danger ? 'warn' : 'info' ?>"><?= Http::e($owner) ?></span></td>

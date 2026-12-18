@@ -7,8 +7,10 @@ $title = 'Editar sistema';
 ?>
 <header class="cabecalho-tela">
   <div class="cabecalho-marca">
-    <img src="<?= Http::e(Http::asset('assets/img/logo-wk.webp')) ?>" alt="Logo WK">
-    <span><strong>wk-cofre</strong><small>Cofre central</small></span>
+    <a href="<?= Http::e(Http::url('dashboard')) ?>">
+      <img src="<?= Http::e(Http::asset('assets/img/logo-wk.webp')) ?>" alt="Logo WK">
+      <span><strong>wk-cofre</strong><small>Cofre central</small></span>
+    </a>
   </div>
   <div class="cabecalho-titulo">
     <h1>Editar sistema</h1>
@@ -52,21 +54,30 @@ $title = 'Editar sistema';
         <th id="th-var-name" scope="col">Nome (ex.: GROQ_API_KEY)</th>
         <th id="th-var-service" scope="col">Serviço</th>
         <th id="th-var-value" scope="col">Valor secreto</th>
-        <th id="th-var-delete" scope="col">Apagar?</th>
+        <th id="th-var-active" scope="col" style="width:110px">Status</th>
+        <th id="th-var-delete" scope="col" style="width:60px">Apagar</th>
       </tr></thead>
       <tbody>
       <?php foreach (($system['vars'] ?? []) as $name => $meta): ?>
+        <?php $isActive = !empty($meta['active']); ?>
         <tr>
           <td><input name="var_name[]" class="mono" value="<?= Http::e($name) ?>" aria-labelledby="th-var-name" autocapitalize="none" autocorrect="off" spellcheck="false"></td>
           <td><select name="var_service[]" aria-labelledby="th-var-service"><?= serviceOptions((string)($meta['service'] ?? 'custom')) ?></select></td>
           <td><input name="var_value[]" type="password" autocomplete="new-password" aria-labelledby="th-var-value" placeholder="<?= Http::e(Http::mask((string)($meta['value'] ?? ''))) ?>"></td>
-          <td style="width:80px"><input name="var_delete[]" type="checkbox" value="1" style="width:auto;min-height:24px" aria-labelledby="th-var-delete"></td>
+          <td style="text-align:center">
+            <label style="display:flex;align-items:center;justify-content:center;gap:6px;margin:0;cursor:pointer">
+              <input name="var_active[]" type="checkbox" value="<?= Http::e($name) ?>" <?= $isActive ? 'checked' : '' ?> style="width:auto;min-height:24px">
+              <span><?= $isActive ? 'Ativo' : 'Inativo' ?></span>
+            </label>
+          </td>
+          <td style="text-align:center"><button class="botao-modal" type="button" onclick="confirmarApagarVariavel(this, '<?= Http::e($name) ?>')" title="Apagar variável"><i class="ic ic-lixeira" aria-hidden="true"></i></button></td>
         </tr>
       <?php endforeach; ?>
       <tr class="addrow">
         <td><input name="var_name[]" class="mono" placeholder="GROQ_API_KEY" aria-labelledby="th-var-name" autocapitalize="none" autocorrect="off" spellcheck="false"></td>
         <td><select name="var_service[]" aria-labelledby="th-var-service"><?= serviceOptions('groq') ?></select></td>
         <td><input name="var_value[]" type="password" autocomplete="new-password" aria-labelledby="th-var-value" placeholder="cole a chave aqui"></td>
+        <td style="text-align:center"><label style="display:flex;align-items:center;justify-content:center;gap:6px;margin:0"><input name="var_active[]" type="checkbox" value="NEW" checked style="width:auto;min-height:24px"><span>Ativo</span></label></td>
         <td></td>
       </tr>
       </tbody>
@@ -74,10 +85,10 @@ $title = 'Editar sistema';
     </div>
     <p class="small muted" style="margin:10px 0"><button class="botao botao-peq botao-suave" type="button" onclick="addRow()"><i class="ic ic-mais" aria-hidden="true"></i> Adicionar outra linha</button></p>
     <div class="hr"></div>
-    <div class="acoes">
-      <button class="botao botao-primario" type="submit"><i class="ic ic-cadeado" aria-hidden="true"></i> Salvar no cofre</button>
-      <a class="botao botao-suave" href="<?= Http::e(Http::url('dashboard')) ?>">Voltar</a>
-      <button class="botao botao-sucesso" type="submit" formaction="<?= Http::e(Http::url('apply/' . rawurlencode($system['id']))) ?>"><i class="ic ic-envio" aria-hidden="true"></i> Salvar e aplicar no site</button>
+    <div class="acoes" style="justify-content:flex-end;gap:12px">
+      <button class="botao botao-primario" type="submit" style="min-width:180px"><i class="ic ic-cadeado" aria-hidden="true"></i> Salvar no cofre</button>
+      <button class="botao botao-sucesso" type="submit" formaction="<?= Http::e(Http::url('apply/' . rawurlencode($system['id']))) ?>" style="min-width:180px"><i class="ic ic-envio" aria-hidden="true"></i> Salvar e aplicar no site</button>
+      <a class="botao botao-suave" href="<?= Http::e(Http::url('dashboard')) ?>" style="min-width:180px">Voltar</a>
     </div>
   </form>
 </section>
@@ -88,6 +99,26 @@ function addRow(){
   const row = template.cloneNode(true);
   row.querySelectorAll('input,select').forEach(function(el){ el.value = ''; });
   tbody.insertBefore(row, template);
+}
+
+function confirmarApagarVariavel(btn, nomeVariavel){
+  const confirma = prompt('Para apagar a variável "' + nomeVariavel + '", digite o nome dela exatamente:');
+  if (confirma === nomeVariavel) {
+    const tr = btn.closest('tr');
+    tr.style.display = 'none';
+    btn.style.display = 'none';
+    var info = document.createElement('span');
+    info.style.color = 'var(--erro)';
+    info.innerHTML = '<i class="ic ic-lixeira" aria-hidden="true"></i>';
+    btn.parentNode.appendChild(info);
+    var hidden = document.createElement('input');
+    hidden.type = 'hidden';
+    hidden.name = 'var_delete[]';
+    hidden.value = '1';
+    var inputs = tr.querySelectorAll('input, select');
+    var nameInput = inputs[0];
+    nameInput.after(hidden);
+  }
 }
 </script>
 <?php

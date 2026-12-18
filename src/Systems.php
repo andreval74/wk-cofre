@@ -32,8 +32,8 @@ final class Systems
         $analise['domain'] = 'http://localhost/wk-analise/';
         $analise['target_dir'] = 'C:\\xampp\\htdocs\\wk-analise';
         $analise['vars'] = [
-            'GROQ_API_KEY' => ['service' => 'groq', 'value' => '', 'label' => self::serviceLabel('groq')],
-            'GROQ_MODEL' => ['service' => 'custom', 'value' => 'llama-3.3-70b-versatile', 'label' => self::serviceLabel('custom')],
+            'GROQ_API_KEY' => ['service' => 'groq', 'value' => '', 'label' => self::serviceLabel('groq'), 'active' => true],
+            'GROQ_MODEL' => ['service' => 'custom', 'value' => 'llama-3.3-70b-versatile', 'label' => self::serviceLabel('custom'), 'active' => true],
         ];
         $analise['env_example'] = self::envExample($analise['vars']);
 
@@ -98,6 +98,7 @@ final class Systems
         $names = (array)($_POST['var_name'] ?? []);
         $services = (array)($_POST['var_service'] ?? []);
         $values = (array)($_POST['var_value'] ?? []);
+        $actives = (array)($_POST['var_active'] ?? []);
         $delete = (array)($_POST['var_delete'] ?? []);
         $vars = is_array($system['vars'] ?? null) ? $system['vars'] : [];
 
@@ -107,6 +108,7 @@ final class Systems
             $name = preg_replace('/[^A-Z0-9_]/', '_', $name) ?? '';
             $service = (string)($services[$i] ?? 'custom');
             $rawValue = (string)($values[$i] ?? '');
+            $isActive = in_array($name, $actives, true);
             $markedDelete = !empty($delete[$i]);
 
             if ($name === '') {
@@ -124,6 +126,7 @@ final class Systems
                 'service' => array_key_exists($service, self::DEFAULT_SERVICES) ? $service : 'custom',
                 'value' => $rawValue,
                 'label' => self::serviceLabel($service),
+                'active' => $isActive,
             ];
         }
         ksort($vars);
@@ -151,6 +154,9 @@ final class Systems
             '',
         ];
         foreach (($system['vars'] ?? []) as $name => $meta) {
+            if (!empty($meta['active']) && $meta['active'] === false) {
+                continue;
+            }
             $value = (string)($meta['value'] ?? '');
             $lines[] = $name . '=' . self::escapeValue($value);
         }

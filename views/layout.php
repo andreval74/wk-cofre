@@ -51,7 +51,7 @@ button,input,select,textarea{font:inherit}
 :where(a,button,input,select,textarea):focus-visible{outline:3px solid var(--marca-clara);outline-offset:2px}
 .app{display:grid;min-height:100vh}
 .app--centered{grid-template-columns:1fr;place-items:center center;padding:32px 20px}
-.conteudo{min-width:0;width:100%;max-width:1480px;padding:26px 30px 56px}
+.conteudo{min-width:0;width:100%;max-width:1480px;padding:26px 30px 56px;margin:0 auto}
 .conteudo--centered{display:flex;flex-direction:column;align-items:center;width:100%;max-width:560px;padding:0;margin:0}
 .conteudo--centered .cartao{margin-bottom:0}
 .brand-center{display:flex;flex-direction:column;align-items:center;gap:6px;margin-bottom:18px}
