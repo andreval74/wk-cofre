@@ -88,7 +88,6 @@ $title = 'Editar sistema';
     <div class="acoes" style="justify-content:flex-end;gap:12px">
       <button class="botao botao-primario" type="submit" style="min-width:180px"><i class="ic ic-cadeado" aria-hidden="true"></i> Salvar no cofre</button>
       <button class="botao botao-sucesso" type="submit" formaction="<?= Http::e(Http::url('apply/' . rawurlencode($system['id']))) ?>" style="min-width:180px"><i class="ic ic-envio" aria-hidden="true"></i> Salvar e aplicar no site</button>
-      <a class="botao botao-suave" href="<?= Http::e(Http::url('dashboard')) ?>" style="min-width:180px">Voltar</a>
     </div>
   </form>
 </section>
