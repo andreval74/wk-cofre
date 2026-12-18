@@ -36,6 +36,7 @@ foreach ($systems as $i => $s) {
   </div>
   <div class="cabecalho-acoes">
     <a class="botao botao-primario" href="<?= Http::e(Http::url('system')) ?>"><i class="ic ic-mais" aria-hidden="true"></i> Adicionar sistema</a>
+    <a class="botao botao-perigo" href="<?= Http::e(Http::url('logout')) ?>"><i class="ic ic-sair" aria-hidden="true"></i> Sair</a>
   </div>
 </header>
 
