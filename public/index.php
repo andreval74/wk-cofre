@@ -54,6 +54,15 @@ if (preg_match('#^(system|test|apply|delete)/([^/]+)$#', $route, $m)) {
 $loaded = $vault->hasMasterKey();
 $master = $loaded ? trim((string)@file_get_contents($configDir . DIRECTORY_SEPARATOR . 'master.key')) : '';
 
+// Verifica se o servidor pode gravar os arquivos de segredo (essencial em hospedagem compartilhada)
+$configWritable = is_dir($configDir) && is_writable($configDir);
+$storageWritable = is_dir($storageDir) && is_writable($storageDir);
+if (!$configWritable || !$storageWritable) {
+    http_response_code(500);
+    echo '<h1>Erro de permissão</h1><p>O servidor não consegue gravar em <code>config/</code> ou <code>storage/</code>. Conceda permissão de escrita para estas pastas e tente novamente.</p>';
+    exit;
+}
+
 function render(string $view, array $vars = [], bool $loaded = false): never
 {
     $vars['showSidebar'] = $vars['showSidebar'] ?? (Auth::isLogged() && $loaded);
@@ -93,7 +102,9 @@ try {
             $_SESSION['logged'] = true;
             $_SESSION['user'] = 'admin';
             if ($isNew) {
-                render('setup', ['createdKey' => $key, 'error' => ''], $loaded);
+                // Primeira vez: mostra a chave mestra e redireciona para login
+                Http::flash('Cofre criado com sucesso. Guarde a chave mestra mostrada abaixo.', 'ok');
+                render('setup', ['createdKey' => $key, 'error' => '', 'showSidebar' => false]);
             }
             Http::flash('Senha do painel atualizada.', 'ok');
             Http::redirect('dashboard');
@@ -101,7 +112,8 @@ try {
         render('setup', [
             'createdKey' => null,
             'error' => '',
-        ], $loaded);
+            'showSidebar' => false,
+        ]);
     }
 
     if ($route === 'login') {
@@ -119,7 +131,7 @@ try {
             Http::flash('Cofre aberto.', 'ok');
             Http::redirect('dashboard');
         }
-        render('login', ['error' => ''], $loaded);
+        render('login', ['error' => '', 'showSidebar' => false]);
     }
 
     if ($route === 'logout') {
@@ -143,7 +155,9 @@ try {
 
     if ($route === 'system' && $method === 'POST') {
         Http::checkCsrf();
-        $existing = $id !== '' ? $vault->findSystem($data, $id) : null;
+        // O formulário de edição envia o id no corpo (POST /system), não na URL.
+        $lookupId = $id !== '' ? $id : Systems::slug(Http::post('id'));
+        $existing = $lookupId !== '' ? $vault->findSystem($data, $lookupId) : null;
         $system = Systems::normalize($_POST, $existing);
         $data = $vault->upsertSystem($data, $system);
         $vault->save($data, $master);
@@ -215,10 +229,10 @@ try {
 } catch (Throwable $e) {
     $message = $e->getMessage();
     if ($route === 'setup') {
-        render('setup', ['createdKey' => null, 'error' => $message], $loaded);
+        render('setup', ['createdKey' => null, 'error' => $message, 'showSidebar' => false]);
     }
     if ($route === 'login') {
-        render('login', ['error' => $message], $loaded);
+        render('login', ['error' => $message, 'showSidebar' => false]);
     }
     fail($message, Auth::isLogged() ? 'dashboard' : 'login');
 }
