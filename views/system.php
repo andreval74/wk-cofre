@@ -4,129 +4,198 @@
 ob_start();
 $layout = 'normal';
 $title = 'Editar sistema';
+$id = (string)($system['id'] ?? '');
+$vars = is_array($system['vars'] ?? null) ? $system['vars'] : [];
+$acaoHeader = '
+  <button type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-2-5 rounded bg-surface-container-high text-on-surface border border-outline-variant fonte-rotulo fs-label-lg hover-border-primary hover-text-primary transition-colors duration-rapida ease-suave">
+    <span class="material-symbols-outlined fonte-headline fs-headline-md" aria-hidden="true">network_check</span>
+    <span class="fonte-rotulo fs-label-lg">Testar chaves</span>
+  </button>
+  <a href="' . Http::e(Http::url('dashboard')) . '" class="btn-secondary">
+    <span class="material-symbols-outlined fonte-headline fs-headline-md" aria-hidden="true">arrow_back</span>
+    <span class="fonte-rotulo fs-label-lg">Voltar</span>
+  </a>
+';
 ?>
-<header class="cabecalho-tela">
-  <div class="cabecalho-marca">
-    <a href="<?= Http::e(Http::url('dashboard')) ?>">
-      <img src="<?= Http::e(Http::asset('assets/img/logo-wk.webp')) ?>" alt="Logo WK">
-      <div class="cabecalho-marca-text"><strong>wk-cofre</strong><small>Cofre central</small></div>
-    </a>
-  </div>
-  <div class="cabecalho-titulo">
-    <h1>Editar sistema</h1>
-  </div>
-  <div class="cabecalho-acoes">
-    <a class="botao botao-peq botao-suave" href="<?= Http::e(Http::url('dashboard')) ?>"><i class="ic ic-seta-esq" aria-hidden="true"></i> Voltar</a>
-  </div>
-</header>
-
-<section class="cartao">
-  <h2 class="titulo-cartao"><i class="ic ic-ajustes" aria-hidden="true"></i> <?= Http::e($system['name'] ?: $system['id']) ?> <span class="etiqueta mono"><?= Http::e($system['id']) ?></span></h2>
-  <p class="subtitulo-cartao">O endereço e a pasta dizem onde o sistema vive; as chaves ficam trancadas no cofre.</p>
-  <?php if (!empty($testResult)): ?>
-    <div class="aviso <?= $testResult['ok'] ? 'ok' : 'err' ?>" role="status" aria-live="polite">
-      <i class="ic <?= $testResult['ok'] ? 'ic-check' : 'ic-alerta' ?>" aria-hidden="true"></i><span><?= Http::e($testResult['message']) ?></span>
+<main class="main-content">
+  <?php if (!empty($flash)): ?>
+    <div class="aviso card-action mb-4">
+      <div class="flex items-start gap-3">
+        <span class="material-symbols-outlined <?= $iconeAviso === 'ok' ? 'text-primary' : ($iconeAviso === 'err' ? 'text-error' : 'text-info') ?> fs-headline-md" aria-hidden="true">
+          <?= $iconeAviso === 'ok' ? 'check_circle' : ($iconeAviso === 'err' ? 'error' : 'info') ?>
+        </span>
+        <span><?= Http::e($flash['message']) ?></span>
+      </div>
     </div>
   <?php endif; ?>
-  <form method="post" action="<?= Http::e(Http::url('system')) ?>">
-    <input type="hidden" name="csrf" value="<?= Http::e(Http::csrfToken()) ?>">
-    <input type="hidden" name="id" value="<?= Http::e($system['id']) ?>">
-    <div class="campos">
-      <div><label for="name">Nome</label><input id="name" name="name" value="<?= Http::e($system['name']) ?>" required></div>
-      <div><label for="domain">Domínio / endereço</label><input id="domain" name="domain" value="<?= Http::e($system['domain']) ?>" placeholder="https://wk-exemplo.webkeeper.com.br" autocapitalize="none" autocorrect="off" spellcheck="false"></div>
-      <div><label for="target_dir">Pasta do sistema no servidor</label><input id="target_dir" name="target_dir" class="mono" value="<?= Http::e($system['target_dir']) ?>" placeholder="C:\xampp\htdocs\wk-analise" autocapitalize="none" autocorrect="off" spellcheck="false"></div>
-      <div><label for="owner">De quem são as chaves?</label>
-        <select id="owner" name="owner">
+
+  <!-- System Metadata Card -->
+  <section aria-label="Dados do sistema" class="bg-surface-container-low border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-lg">
+    <div class="flex items-start justify-between gap-gutter-md border-b border-outline-variant pb-gutter-md">
+      <div class="flex items-center gap-3">
+        <span class="material-symbols-outlined text-primary fonte-headline fs-headline-lg" aria-hidden="true">tune</span>
+        <div>
+          <div class="flex items-center gap-2-5">
+            <h2 class="fonte-headline fs-headline-md text-on-surface"><?= Http::e($system['name'] ?: $id) ?></h2>
+            <span class="px-2 py-0-5 rounded bg-surface-container border border-outline-variant fonte-mono fs-mono-sm text-on-surface-variant"><?= Http::e($id) ?></span>
+          </div>
+          <p class="fonte-corpo fs-body-sm text-on-surface-variant mt-0-5">
+            O endereço e a pasta dizem onde o sistema vive; as chaves ficam trancadas no cofre.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-gutter-md">
+      <div class="form-field">
+        <span class="fonte-rotulo fs-label-sm text-on-surface-variant">Nome</span>
+        <input type="text" name="name" value="<?= Http::e($system['name']) ?>" required class="w-full rounded bg-surface-container-lowest border border-outline-variant px-3 py-2.5 fonte-corpo fs-body-md text-on-surface focus-border-primary focus-ring-1 focus-outline-none">
+      </div>
+
+      <div class="form-field">
+        <span class="fonte-rotulo fs-label-sm text-on-surface-variant">Domínio / endereço</span>
+        <input type="url" name="domain" value="<?= Http::e($system['domain']) ?>" placeholder="https://exemplo.com.br" class="w-full rounded bg-surface-container-lowest border border-outline-variant px-3 py-2.5 fonte-mono fs-mono-md text-on-surface focus-border-primary focus-ring-1 focus-outline-none">
+      </div>
+
+      <div class="form-field">
+        <span class="fonte-rotulo fs-label-sm text-on-surface-variant">Pasta do sistema no servidor</span>
+        <input type="text" name="target_dir" value="<?= Http::e($system['target_dir']) ?>" placeholder="C:\xampp\htdocs\wk-analise" class="w-full rounded bg-surface-container-lowest border border-outline-variant px-3 py-2.5 fonte-mono fs-mono-md text-on-surface focus-border-primary focus-ring-1 focus-outline-none">
+      </div>
+
+      <div class="form-field">
+        <span class="fonte-rotulo fs-label-sm text-on-surface-variant">De quem são as chaves?</span>
+        <select name="owner" class="w-full rounded bg-surface-container-lowest border border-outline-variant px-3 py-2.5 fonte-corpo fs-body-md text-on-surface focus-border-primary focus-ring-1 focus-outline-none">
           <option value="minha" <?= ($system['owner'] ?? 'minha') === 'minha' ? 'selected' : '' ?>>Minhas (eu administro)</option>
-          <option value="cliente" <?= ($system['owner'] ?? '') === 'cliente' ? 'selected' : '' ?>>Cliente (ele cadastra as dele)</option>
+          <option value="cliente" <?= ($system['owner'] ?? '') === 'cliente' ? 'selected' : '' ?>>Cliente (comprador)</option>
         </select>
       </div>
     </div>
-    <label for="notes">Observações</label>
-    <textarea id="notes" name="notes" placeholder="Ex.: sistema vendido para o cliente João, chave renovada em 12/2026"><?= Http::e($system['notes']) ?></textarea>
 
-    <div class="hr"></div>
-    <h3 class="titulo-cartao"><i class="ic ic-chave" aria-hidden="true"></i> Chaves e variáveis</h3>
-    <p class="subtitulo-cartao">Cada linha vira uma linha do <code>.env.local</code> quando você aplicar.</p>
-    <div style="overflow-x:auto">
-    <table id="vars-table">
-      <thead><tr>
-        <th id="th-var-name" scope="col">Nome (ex.: GROQ_API_KEY)</th>
-        <th id="th-var-service" scope="col">Serviço</th>
-        <th id="th-var-value" scope="col">Valor secreto</th>
-        <th id="th-var-active" scope="col" style="width:110px">Status</th>
-        <th id="th-var-delete" scope="col" style="width:60px">Apagar</th>
-      </tr></thead>
-      <tbody>
-      <?php foreach (($system['vars'] ?? []) as $name => $meta): ?>
-        <?php $isActive = !empty($meta['active']); ?>
-        <tr>
-          <td><input name="var_name[]" class="mono" value="<?= Http::e($name) ?>" aria-labelledby="th-var-name" autocapitalize="none" autocorrect="off" spellcheck="false"></td>
-          <td><select name="var_service[]" aria-labelledby="th-var-service"><?= serviceOptions((string)($meta['service'] ?? 'custom')) ?></select></td>
-          <td><input name="var_value[]" type="password" autocomplete="new-password" aria-labelledby="th-var-value" placeholder="<?= Http::e(Http::mask((string)($meta['value'] ?? ''))) ?>"></td>
-          <td style="text-align:center">
-            <label style="display:flex;align-items:center;justify-content:center;gap:6px;margin:0;cursor:pointer">
-              <input name="var_active[]" type="checkbox" value="<?= Http::e($name) ?>" <?= $isActive ? 'checked' : '' ?> style="width:auto;min-height:24px">
-              <span><?= $isActive ? 'Ativo' : 'Inativo' ?></span>
+    <div class="form-field">
+      <span class="fonte-rotulo fs-label-sm text-on-surface-variant">Observações</span>
+      <textarea rows="2" name="notes" placeholder="Ex.: sistema vendido para o cliente João, chave renovada em 12/2026" class="w-full rounded bg-surface-container-lowest border border-outline-variant px-3 py-2.5 fonte-corpo fs-body-md text-on-surface placeholder:text-outline focus-border-primary focus-ring-1 focus-outline-none"><?= Http::e($system['notes']) ?></textarea>
+    </div>
+  </section>
+
+  <!-- Chaves e variáveis -->
+  <section aria-label="Chaves e variáveis" class="bg-surface-container-low border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-lg">
+    <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-primary fonte-headline fs-headline-md" aria-hidden="true">key</span>
+          <h2 class="fonte-headline fs-headline-md text-on-surface">Chaves e variáveis</h2>
+        </div>
+        <p class="fonte-corpo fs-body-sm text-on-surface-variant mt-1">
+          Cada linha vira uma linha do <span class="fonte-mono fs-mono-sm px-1-5 py-0-5 rounded bg-surface-container border border-outline-variant text-on-surface">.env.local</span> quando você aplicar.
+        </p>
+      </div>
+
+      <button type="button" onclick="addEnvRow()" class="btn-secondary">
+        <span class="material-symbols-outlined fonte-headline fs-headline-md" aria-hidden="true">add</span>
+        <span class="fonte-rotulo fs-label-lg">Adicionar outra linha</span>
+      </button>
+    </div>
+
+    <div class="w-full overflow-x-auto border border-outline-variant rounded bg-surface-container">
+      <table class="w-full text-left border-collapse">
+        <thead>
+          <tr class="border-b border-outline-variant bg-surface-container-high">
+            <th scope="col" class="px-gutter-md py-3 fonte-rotulo fs-label-sm text-on-surface-variant">Nome (ex.: GROQ_API_KEY)</th>
+            <th scope="col" class="px-gutter-md py-3 fonte-rotulo fs-label-sm text-on-surface-variant">Serviço</th>
+            <th scope="col" class="px-gutter-md py-3 fonte-rotulo fs-label-sm text-on-surface-variant">Valor secreto</th>
+            <th scope="col" class="px-gutter-md py-3 fonte-rotulo fs-label-sm text-on-surface-variant">Status</th>
+            <th scope="col" class="px-gutter-md py-3 fonte-rotulo fs-label-sm text-on-surface-variant text-right">Apagar</th>
+          </tr>
+        </thead>
+        <tbody id="env-rows" class="divide-y divide-outline-variant">
+        <?php foreach ($vars as $name => $meta): ?>
+          <?php $isActive = !empty($meta['active']); ?>
+          <tr class="env-row">
+            <td class="px-gutter-md py-3">
+              <input name="var_name[]" value="<?= Http::e($name) ?>" class="w-full rounded bg-surface-container-lowest border border-outline-variant px-3 py-2 fonte-mono fs-mono-md text-on-surface focus-border-primary focus-ring-1 focus-outline-none">
+            </td>
+            <td class="px-gutter-md py-3">
+              <select name="var_service[]" class="w-full rounded bg-surface-container-lowest border border-outline-variant px-3 py-2 fonte-corpo fs-body-md text-on-surface focus-border-primary focus-ring-1 focus-outline-none">
+                <option value="groq" <?= (($meta['service'] ?? 'custom') === 'groq') ? 'selected' : '' ?>>Groq (IA)</option>
+                <option value="openai" <?= (($meta['service'] ?? 'custom') === 'openai') ? 'selected' : '' ?>>OpenAI</option>
+                <option value="gemini" <?= (($meta['service'] ?? 'custom') === 'gemini') ? 'selected' : '' ?>>Gemini (IA)</option>
+                <option value="anthropic" <?= (($meta['service'] ?? 'custom') === 'anthropic') ? 'selected' : '' ?>>Anthropic (IA)</option>
+                <option value="smtp" <?= (($meta['service'] ?? 'custom') === 'smtp') ? 'selected' : '' ?>>E-mail SMTP</option>
+                <option value="stripe" <?= (($meta['service'] ?? 'custom') === 'stripe') ? 'selected' : '' ?>>Stripe (pagamentos)</option>
+                <option value="mercadopago" <?= (($meta['service'] ?? 'custom') === 'mercadopago') ? 'selected' : '' ?>>Mercado Pago</option>
+                <option value="google" <?= (($meta['service'] ?? 'custom') === 'google') ? 'selected' : '' ?>>Google (OAuth/API)</option>
+                <option value="custom" <?= (($meta['service'] ?? 'custom') === 'custom') ? 'selected' : '' ?>>Outro serviço</option>
+              </select>
+            </td>
+            <td class="px-gutter-md py-3">
+              <div class="relative flex items-center">
+                <input type="password" name="var_value[]" placeholder="cole a chave aqui" class="secret-input w-full rounded bg-surface-container-lowest border border-outline-variant pl-3 pr-10 py-2 fonte-mono fs-mono-md text-on-surface placeholder:text-outline focus-border-primary focus-ring-1 focus-outline-none">
+                <button type="button" onclick="togglePassword(this.parentElement.querySelector('input'), this.querySelector('.material-symbols-outlined'))" aria-label="Mostrar ou ocultar chave" class="absolute right-2-5 text-outline hover:text-on-surface">
+                  <span class="material-symbols-outlined fonte-headline fs-headline-md" aria-hidden="true">visibility</span>
+                </button>
+              </div>
+            </td>
+            <td class="px-gutter-md py-3">
+              <label class="inline-flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" name="var_active[]" value="<?= Http::e($name) ?>" <?= $isActive ? 'checked' : '' ?> class="rounded bg-surface-container-lowest border-outline-variant text-primary focus-ring-primary">
+                <span class="fonte-rotulo fs-label-sm <?= $isActive ? 'text-primary' : 'text-on-surface-variant' ?>"><?= $isActive ? 'Ativo' : 'Inativo' ?></span>
+              </label>
+            </td>
+            <td class="px-gutter-md py-3 text-right">
+              <button type="button" onclick="removeEnvRow(this)" aria-label="Apagar linha" class="inline-flex items-center justify-center w-9 h-9 rounded bg-surface-container-high text-on-surface-variant border border-outline-variant hover-text-error hover-border-error transition-colors duration-rapida ease-suave">
+                <span class="material-symbols-outlined fonte-headline fs-headline-md" aria-hidden="true">delete</span>
+              </button>
+            </td>
+          </tr>
+        <?php endforeach; ?>
+        <tr class="env-row bg-primary-5">
+          <td class="px-gutter-md py-3">
+            <input name="var_name[]" placeholder="NOVA_CHAVE" class="w-full rounded bg-surface-container-lowest border border-outline-variant px-3 py-2 fonte-mono fs-mono-md text-on-surface placeholder:text-outline focus-border-primary focus-ring-1 focus-outline-none">
+          </td>
+          <td class="px-gutter-md py-3">
+            <select name="var_service[]" class="w-full rounded bg-surface-container-lowest border border-outline-variant px-3 py-2 fonte-corpo fs-body-md text-on-surface focus-border-primary focus-ring-1 focus-outline-none">
+              <option value="groq">Groq (IA)</option>
+              <option value="openai">OpenAI</option>
+              <option selected value="custom">Outro serviço</option>
+            </select>
+          </td>
+          <td class="px-gutter-md py-3">
+            <div class="relative flex items-center">
+              <input type="password" name="var_value[]" placeholder="cole a chave aqui" class="secret-input w-full rounded bg-surface-container-lowest border border-outline-variant pl-3 pr-10 py-2 fonte-mono fs-mono-md text-on-surface placeholder:text-outline focus-border-primary focus-ring-1 focus-outline-none">
+              <button type="button" onclick="togglePassword(this.parentElement.querySelector('input'), this.querySelector('.material-symbols-outlined'))" aria-label="Mostrar ou ocultar chave" class="absolute right-2-5 text-outline hover:text-on-surface">
+                <span class="material-symbols-outlined fonte-headline fs-headline-md" aria-hidden="true">visibility</span>
+              </button>
+            </div>
+          </td>
+          <td class="px-gutter-md py-3">
+            <label class="inline-flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" name="var_active[]" value="NEW" checked class="rounded bg-surface-container-lowest border-outline-variant text-primary focus-ring-primary">
+              <span class="fonte-rotulo fs-label-sm text-primary">Ativo</span>
             </label>
           </td>
-          <td style="text-align:center"><button class="botao-modal" type="button" onclick="confirmarApagarVariavel(this, '<?= Http::e($name) ?>')" title="Apagar variável"><i class="ic ic-lixeira" aria-hidden="true"></i></button></td>
+          <td class="px-gutter-md py-3 text-right"></td>
         </tr>
-      <?php endforeach; ?>
-      <tr class="addrow">
-        <td><input name="var_name[]" class="mono" placeholder="GROQ_API_KEY" aria-labelledby="th-var-name" autocapitalize="none" autocorrect="off" spellcheck="false"></td>
-        <td><select name="var_service[]" aria-labelledby="th-var-service"><?= serviceOptions('groq') ?></select></td>
-        <td><input name="var_value[]" type="password" autocomplete="new-password" aria-labelledby="th-var-value" placeholder="cole a chave aqui"></td>
-        <td style="text-align:center"><label style="display:flex;align-items:center;justify-content:center;gap:6px;margin:0"><input name="var_active[]" type="checkbox" value="NEW" checked style="width:auto;min-height:24px"><span>Ativo</span></label></td>
-        <td></td>
-      </tr>
-      </tbody>
-    </table>
+        </tbody>
+      </table>
     </div>
-    <p class="small muted" style="margin:10px 0"><button class="botao botao-peq botao-suave" type="button" onclick="addRow()"><i class="ic ic-mais" aria-hidden="true"></i> Adicionar outra linha</button></p>
-    <div class="hr"></div>
-    <div class="acoes" style="justify-content:flex-end;gap:12px">
-      <button class="botao botao-primario" type="submit" style="min-width:180px"><i class="ic ic-cadeado" aria-hidden="true"></i> Salvar no cofre</button>
-      <button class="botao botao-sucesso" type="submit" formaction="<?= Http::e(Http::url('apply/' . rawurlencode($system['id']))) ?>" style="min-width:180px"><i class="ic ic-envio" aria-hidden="true"></i> Salvar e aplicar no site</button>
-    </div>
-  </form>
-</section>
-<script>
-function addRow(){
-  const tbody = document.querySelector('#vars-table tbody');
-  const template = tbody.querySelector('tr.addrow');
-  const row = template.cloneNode(true);
-  row.querySelectorAll('input,select').forEach(function(el){ el.value = ''; });
-  tbody.insertBefore(row, template);
-}
 
-function confirmarApagarVariavel(btn, nomeVariavel){
-  const confirma = prompt('Para apagar a variável "' + nomeVariavel + '", digite o nome dela exatamente:');
-  if (confirma === nomeVariavel) {
-    const tr = btn.closest('tr');
-    tr.style.display = 'none';
-    btn.style.display = 'none';
-    var info = document.createElement('span');
-    info.style.color = 'var(--erro)';
-    info.innerHTML = '<i class="ic ic-lixeira" aria-hidden="true"></i>';
-    btn.parentNode.appendChild(info);
-    var hidden = document.createElement('input');
-    hidden.type = 'hidden';
-    hidden.name = 'var_delete[]';
-    hidden.value = '1';
-    var inputs = tr.querySelectorAll('input, select');
-    var nameInput = inputs[0];
-    nameInput.after(hidden);
-  }
-}
-</script>
-<?php
-function serviceOptions(string $selected): string
-{
-    $html = '';
-    foreach (Systems::services() as $key => $label) {
-        $html .= '<option value="' . Http::e($key) . '"' . ($key === $selected ? ' selected' : '') . '>' . Http::e($label) . '</option>';
-    }
-    return $html;
-}
-$content = ob_get_clean(); include __DIR__ . '/layout.php';
+    <!-- Save & Apply Footer Actions -->
+    <div class="flex flex-wrap items-center justify-between gap-gutter-md pt-gutter-sm border-t border-outline-variant">
+      <span class="fonte-corpo fs-body-sm text-on-surface-variant">
+        Apenas linhas marcadas como <strong class="text-primary">Ativo</strong> serão gravadas no <span class="fonte-mono fs-mono-sm">.env.local</span>.
+      </span>
+      <div class="flex flex-wrap items-center gap-gutter-sm">
+        <button type="submit" class="btn-secondary">
+          <span class="material-symbols-outlined fonte-headline fs-headline-md" aria-hidden="true">lock</span>
+          <span class="fonte-rotulo fs-label-lg">Salvar no cofre</span>
+        </button>
+        <button type="submit" formaction="<?= Http::e(Http::url('apply/' . rawurlencode($id))) ?>" class="btn-primary">
+          <span class="material-symbols-outlined fonte-headline fs-headline-md" aria-hidden="true">send</span>
+          <span class="fonte-rotulo fs-label-lg">Salvar e aplicar no site</span>
+        </button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<?php $content = ob_get_clean(); include __DIR__ . '/layout.php';
