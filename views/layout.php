@@ -52,7 +52,7 @@ button,input,select,textarea{font:inherit}
 :where(a,button,input,select,textarea):focus-visible{outline:3px solid var(--marca-clara);outline-offset:2px}
 .app{display:grid;min-height:100vh}
 .app--with-sidebar{grid-template-columns:var(--largura-lateral) minmax(0,1fr)}
-.app--centered{grid-template-columns:1fr;place-items:center start}
+.app--centered{grid-template-columns:1fr;place-items:center center}
 .lateral{background:var(--lateral);border-right:1px solid var(--borda);padding:18px 14px;display:flex;flex-direction:column;gap:20px;position:sticky;top:0;height:100vh;overflow:auto}
 .marca{display:flex;gap:10px;align-items:center;padding:6px;border-radius:var(--raio-peq)}
 .marca-logo{width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:12px;background:var(--degrade);box-shadow:0 6px 18px rgba(255,106,0,.22)}
@@ -66,7 +66,7 @@ button,input,select,textarea{font:inherit}
 .menu a[aria-current="page"]{background:var(--marca-suave);color:var(--marca-clara);box-shadow:inset 3px 0 0 var(--marca)}
 .lateral-rodape{margin-top:auto;padding-top:12px;border-top:1px solid var(--borda);color:var(--apagado);font-size:var(--txt-mini)}
 .conteudo{min-width:0;width:100%;max-width:1480px;padding:26px 30px 56px}
-.conteudo--centered{display:flex;flex-direction:column;align-items:center;max-width:560px;padding:40px 20px 60px}
+.conteudo--centered{display:flex;flex-direction:column;align-items:center;justify-content:center;max-width:560px;width:100%;padding:20px;margin:auto}
 .brand-center{display:flex;flex-direction:column;align-items:center;gap:14px;margin-bottom:24px}
 .brand-center .marca-logo{width:72px;height:72px;border-radius:16px}
 .brand-center .marca-logo img{width:52px;height:52px}
@@ -198,8 +198,8 @@ code,.mono{font-family:var(--fonte-codigo);font-size:.92em;padding:2px 6px;borde
       </div>
     </aside>
   <?php else: ?>
-    <div class="brand-center" aria-hidden="true">
-      <span class="marca-logo"><img src="<?= Http::e(Http::url('assets/img/logo-wk.webp')) ?>" alt="Logo WK"></span>
+    <div class="brand-center" aria-hidden="true" style="margin-bottom:8px;">
+      <img src="<?= Http::e(Http::url('assets/img/logo-wk.webp')) ?>" alt="Logo WK" style="width:72px;height:72px;object-fit:contain;">
       <span><strong>wk-cofre</strong><small>Cofre central de segredos</small></span>
     </div>
   <?php endif; ?>
