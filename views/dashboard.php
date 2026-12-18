@@ -59,12 +59,12 @@ foreach ($systems as $i => $s) {
       <thead>
         <tr>
           <th style="width:40px">Cor</th>
-          <th>Nome</th>
+          <th style="width:170px">Nome</th>
           <th style="width:150px">ID</th>
-          <th style="width:220px">Domínio / endereço</th>
+          <th style="width:280px">Domínio / endereço</th>
           <th style="width:200px">Pasta do sistema</th>
-          <th style="width:100px">Chaves</th>
-          <th style="width:110px">Proprietário</th>
+          <th style="width:90px;text-align:center">Chaves</th>
+          <th style="width:110px">Dono</th>
           <th style="width:140px">Ações</th>
         </tr>
       </thead>
@@ -84,7 +84,7 @@ foreach ($systems as $i => $s) {
           <td><span class="mono"><?= Http::e($id) ?></span></td>
           <td><?= !empty($system['domain']) ? Http::e($system['domain']) : '<span class="muted">—</span>' ?></td>
           <td><?= !empty($system['target_dir']) ? '<span class="mono">' . Http::e($system['target_dir']) . '</span>' : '<span class="muted">—</span>' ?></td>
-          <td><span class="etiqueta <?= count($vars) > 0 ? 'ok' : '' ?>"><?= count($vars) ?></span></td>
+          <td><span class="etiqueta <?= count($vars) > 0 ? 'ok' : '' ?>" style="display:inline-block;text-align:center;width:100%"><?= count($vars) ?></span></td>
           <td><span class="etiqueta <?= $danger ? 'warn' : 'info' ?>"><?= Http::e($owner) ?></span></td>
           <td>
             <div class="acoes-table">
@@ -107,7 +107,7 @@ foreach ($systems as $i => $s) {
   <?php endif; ?>
 </section>
 
-<section class="cartao" id="como-funciona">
+<section class="cartao" id="como-funciona" style="margin-top:30px">
   <h2 class="titulo-cartao"><i class="ic ic-info" aria-hidden="true"></i> Como funciona (versão curta)</h2>
   <p class="subtitulo-cartao">Quatro passos, sem mistério.</p>
   <ul class="lista muted">
