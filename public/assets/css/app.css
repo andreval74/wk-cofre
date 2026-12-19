@@ -609,9 +609,26 @@ tbody tr:last-child td{border-bottom:none}
 }
 .remember-me{display:inline-flex;align-items:center;gap:10px;cursor:pointer;padding-top:4px;user-select:none}
 
+/* --- 4.14 Tela de login — coluna unica alinhada ao cartao --- */
+.login-stack{max-width:448px}
+.login-logo{
+  display:flex;align-items:center;justify-content:center;gap:12px;
+  padding-bottom:4px;
+}
+.login-logo .logo-icon{width:44px;height:44px}
+.login-logo .brand-name{font-size:20px}
+.login-logo .brand-sub{font-size:12px}
+.login-page-footer{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;
+  padding-top:4px;
+}
+
 /* ==========================================================================
    CAMADA 5 — RESPONSIVO
    ========================================================================== */
+@media(max-width:480px){
+  .login-page-footer{flex-direction:column;align-items:center;text-align:center;gap:4px}
+}
 @media(min-width:640px){
   .kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .sm\:w-80{width:320px}
