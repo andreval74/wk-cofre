@@ -38,6 +38,9 @@ $acaoHeader = '
     <span class="material-symbols-outlined fs-headline-md" aria-hidden="true">add</span>
     <span>Adicionar sistema</span>
   </a>
+  <a href="' . Http::e(Http::url('setup')) . '" class="btn-secondary" title="Alterar senha do painel" aria-label="Alterar senha do painel">
+    <span class="material-symbols-outlined fs-headline-md" aria-hidden="true">password</span>
+  </a>
   <a href="' . Http::e(Http::url('logout')) . '" class="btn-secondary">
     <span class="material-symbols-outlined fs-headline-md" aria-hidden="true">logout</span>
     <span>Sair</span>

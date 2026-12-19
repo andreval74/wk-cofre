@@ -68,6 +68,7 @@ function render(string $view, array $vars = [], bool $loaded = false): never
     global $flash;
     $vars['showSidebar'] = $vars['showSidebar'] ?? (Auth::isLogged() && $loaded);
     $vars['flash'] = $vars['flash'] ?? $flash;
+    $vars['loaded'] = $vars['loaded'] ?? $loaded;
     extract($vars, EXTR_SKIP);
     include dirname(__DIR__) . DIRECTORY_SEPARATOR . 'views' . DIRECTORY_SEPARATOR . $view . '.php';
     exit;
@@ -103,6 +104,13 @@ try {
             } else {
                 $key = trim((string)@file_get_contents($configDir . DIRECTORY_SEPARATOR . 'master.key'));
                 $data = $vault->load($key);
+
+                // Cofre já existe: só troca a senha quem souber a senha atual.
+                $hashAtual = (string)($data['auth']['password_hash'] ?? '');
+                $senhaAtual = Http::post('current');
+                if ($hashAtual === '' || !password_verify($senhaAtual, $hashAtual)) {
+                    throw new RuntimeException('Senha atual incorreta.');
+                }
             }
             $data['auth'] = ['password_hash' => password_hash($password, PASSWORD_DEFAULT), 'updated_at' => date('c')];
             $vault->save($data, $key);
@@ -120,7 +128,7 @@ try {
             'createdKey' => null,
             'error' => '',
             'showSidebar' => false,
-        ]);
+        ], $loaded);
     }
 
     if ($route === 'login') {

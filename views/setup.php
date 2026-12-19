@@ -34,13 +34,17 @@ $title = 'Primeira vez';
           <div class="flex items-center justify-between gap-2">
             <span class="session-badge">
               <span class="material-symbols-outlined text-primary fs-body-md" aria-hidden="true">vpn_key</span>
-              <span>Primeiro acesso</span>
+              <span><?= !empty($loaded) ? 'Alterar senha' : 'Primeiro acesso' ?></span>
             </span>
           </div>
 
-          <h1 class="fonte-headline fs-headline-lg text-on-surface mt-2">Criar o cofre</h1>
+          <h1 class="fonte-headline fs-headline-lg text-on-surface mt-2"><?= !empty($loaded) ? 'Alterar senha do painel' : 'Criar o cofre' ?></h1>
           <p class="fs-body-md text-on-surface-variant">
-            Escolha a senha do painel. Uma chave mestra ser&aacute; gerada e mostrada apenas uma vez.
+            <?php if (!empty($loaded)): ?>
+              Informe a senha atual e escolha uma nova. As chaves e os sistemas n&atilde;o s&atilde;o alterados.
+            <?php else: ?>
+              Escolha a senha do painel. Uma chave mestra ser&aacute; gerada e mostrada apenas uma vez.
+            <?php endif; ?>
           </p>
         </header>
 
@@ -71,8 +75,16 @@ $title = 'Primeira vez';
           <form method="post" action="<?= Http::e(Http::url('setup')) ?>" class="flex flex-col gap-4">
             <input type="hidden" name="csrf" value="<?= Http::e(Http::csrfToken()) ?>">
 
+            <?php if (!empty($loaded)): ?>
             <div class="form-field">
-              <label for="password">Senha do painel</label>
+              <label for="current">Senha atual</label>
+              <input id="current" name="current" type="password" required
+                     autocomplete="current-password" class="fonte-mono fs-mono-md">
+            </div>
+            <?php endif; ?>
+
+            <div class="form-field">
+              <label for="password"><?= !empty($loaded) ? 'Nova senha' : 'Senha do painel' ?></label>
               <input id="password" name="password" type="password" minlength="10" required
                      autocomplete="new-password" placeholder="pelo menos 10 caracteres"
                      aria-describedby="senha-dica" class="fonte-mono fs-mono-md">
@@ -86,7 +98,7 @@ $title = 'Primeira vez';
 
             <button type="submit" class="btn-primary">
               <span class="material-symbols-outlined fs-headline-md" aria-hidden="true">lock</span>
-              <span>Criar cofre</span>
+              <span><?= !empty($loaded) ? 'Salvar nova senha' : 'Criar cofre' ?></span>
             </button>
           </form>
 
