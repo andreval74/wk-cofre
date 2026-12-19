@@ -221,28 +221,79 @@ try {
     if ($route === 'test' && $method === 'GET') {
         $system = $vault->findSystem($data, $id);
         if ($system === null) {
+            if (Http::wantsJson()) {
+                Http::json(['ok' => false, 'message' => 'Sistema não encontrado.'], 404);
+            }
             fail('Sistema não encontrado.');
         }
-        $lines = [];
-        $allOk = true;
-        foreach (($system['vars'] ?? []) as $name => $meta) {
-            $service = (string)($meta['service'] ?? 'custom');
-            $value = (string)($meta['value'] ?? '');
-            if ($value === '') {
-                $lines[] = $name . ': chave vazia (nada para testar).';
+
+        $apenas = Http::get('var');           // vazio = testa todas
+        $resultados = [];
+        $linhas = [];
+        $todosOk = true;
+        $testouAlgum = false;
+        $alterou = false;
+
+        foreach (($system['vars'] ?? []) as $nome => $meta) {
+            if ($apenas !== '' && $apenas !== $nome) {
                 continue;
             }
-            $result = Tester::test($service, $value);
-            $allOk = $allOk && $result['ok'];
-            $lines[] = Systems::serviceLabel($service) . ' (' . Http::mask($value) . '): ' . $result['message'];
+            $service = (string)($meta['service'] ?? 'custom');
+            $valor = (string)($meta['value'] ?? '');
+
+            if ($valor === '') {
+                $resultados[$nome] = [
+                    'ok' => false,
+                    'status' => 'empty',
+                    'message' => 'Chave vazia (nada para testar).',
+                ];
+                $linhas[] = $nome . ': chave vazia (nada para testar).';
+                continue;
+            }
+
+            $result = Tester::test($service, $valor);
+            $testouAlgum = true;
+            $todosOk = $todosOk && $result['ok'];
+
+            $status = $result['ok'] ? 'ok' : 'fail';
+            $resultados[$nome] = [
+                'ok' => $result['ok'],
+                'status' => $status,
+                'message' => $result['message'],
+            ];
+            $linhas[] = Systems::serviceLabel($service) . ' (' . Http::mask($valor) . '): ' . $result['message'];
+
+            // Persiste o resultado no cofre
+            $system['vars'][$nome]['status'] = $status;
+            $system['vars'][$nome]['checked_at'] = date('c');
+            $alterou = true;
         }
-        if ($lines === []) {
-            $lines[] = 'Este sistema ainda não tem chaves cadastradas.';
-            $allOk = false;
+
+        if ($apenas === '' && $linhas === []) {
+            $linhas[] = 'Este sistema ainda não tem chaves cadastradas.';
+            $todosOk = false;
         }
+
+        if ($alterou) {
+            $system['updated_at'] = date('c');
+            $data = $vault->upsertSystem($data, $system);
+            $vault->save($data, $master);
+        }
+
+        if (Http::wantsJson()) {
+            Http::json([
+                'ok' => $todosOk,
+                'tested' => $testouAlgum,
+                'results' => $resultados,
+                'status' => Systems::status($system),
+                'counts' => Systems::statusCount($system),
+                'message' => implode(' | ', $linhas),
+            ]);
+        }
+
         render('system', [
             'system' => $system,
-            'testResult' => ['ok' => $allOk, 'message' => implode(' | ', $lines)],
+            'testResult' => ['ok' => $todosOk, 'message' => implode(' | ', $linhas)],
         ], $loaded);
     }
 

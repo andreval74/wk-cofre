@@ -10,7 +10,7 @@ $title = 'Entrar';
     <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
       <a href="<?= Http::e(Http::url('login')) ?>" class="logo-link" aria-label="wk-cofre">
         <span class="logo-icon">
-          <span class="fonte-display fs-title-md" style="font-weight:700;letter-spacing:-.5px">WK</span>
+          <img src="<?= Http::e(Http::asset('assets/img/logo-wk.webp')) ?>" alt="WK Cofre">
         </span>
         <span class="logo-text">
           <span class="brand-name">wk-cofre</span>

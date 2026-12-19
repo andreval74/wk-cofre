@@ -374,8 +374,24 @@ tbody tr:last-child td{border-bottom:none}
 .table-container{width:100%;overflow-x:auto;border:1px solid var(--wk-outline-variant);border-radius:var(--wk-radius-md);background:var(--wk-surface-container-low)}
 .table-container table{min-width:700px}
 .truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:260px;display:inline-block;vertical-align:middle}
+.tabela-variaveis{min-width:860px}
 
 /* --- 4.7 Chips e badges --- */
+.status-dot{
+  display:inline-block;
+  width:12px;height:12px;
+  border-radius:50%;
+  background:var(--wk-outline);
+  flex:none;
+  vertical-align:middle;
+  transition:background-color var(--wk-dur-rapida) var(--wk-ease-suave),box-shadow var(--wk-dur-rapida) var(--wk-ease-suave);
+}
+.status-dot[data-status="ok"]{background:#34c77b;box-shadow:0 0 0 3px rgba(52,199,123,.18)}
+.status-dot[data-status="fail"]{background:#f0605d;box-shadow:0 0 0 3px rgba(240,96,93,.18)}
+.status-dot[data-status="empty"]{background:#f5b83d;box-shadow:0 0 0 3px rgba(245,184,61,.18)}
+.status-dot[data-status="loading"]{background:var(--wk-primary);animation:wk-pulse 1s ease-in-out infinite}
+@keyframes wk-pulse{0%,100%{opacity:1}50%{opacity:.35}}
+
 .filter-chip{
   padding:6px 12px;
   border-radius:var(--wk-radius-full);
@@ -424,12 +440,13 @@ tbody tr:last-child td{border-bottom:none}
 .logo-link{display:flex;align-items:center;gap:12px;border-radius:var(--wk-radius)}
 .logo-icon{
   width:38px;height:38px;
-  background:var(--wk-secondary-container);
+  background:transparent;
   border-radius:var(--wk-radius);
   display:flex;align-items:center;justify-content:center;
   flex-shrink:0;
-  color:var(--wk-on-secondary-container);
+  overflow:hidden;
 }
+.logo-icon img{width:100%;height:100%;object-fit:contain;border-radius:var(--wk-radius)}
 .logo-text{display:flex;flex-direction:column;gap:1px}
 .logo-text .brand-name{
   font-family:var(--wk-fonte-headline);

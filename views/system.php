@@ -7,11 +7,10 @@ $title = 'Editar sistema';
 $id = (string)($system['id'] ?? '');
 $vars = is_array($system['vars'] ?? null) ? $system['vars'] : [];
 $servicos = Systems::services();
+$statusSistema = Systems::status($system);
+$contagem = Systems::statusCount($system);
+
 $acaoHeader = '
-  <a href="' . Http::e(Http::url('test/' . rawurlencode($id))) . '" class="btn-secondary">
-    <span class="material-symbols-outlined fs-headline-md" aria-hidden="true">network_check</span>
-    <span>Testar chaves</span>
-  </a>
   <a href="' . Http::e(Http::url('dashboard')) . '" class="btn-secondary">
     <span class="material-symbols-outlined fs-headline-md" aria-hidden="true">arrow_back</span>
     <span>Voltar</span>
@@ -30,20 +29,31 @@ $acaoHeader = '
 
   <!-- Dados do sistema -->
   <section aria-label="Dados do sistema" class="bg-surface-container-low border border-outline-variant rounded-md p-4 flex flex-col gap-4">
-    <div class="flex items-start justify-between gap-4 border-b border-outline-variant pb-4">
+    <div class="flex flex-wrap items-start justify-between gap-4 border-b border-outline-variant pb-4">
       <div class="flex items-center gap-3">
         <span class="material-symbols-outlined text-primary fs-headline-lg" aria-hidden="true">tune</span>
         <div>
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-2 flex-wrap">
             <h2 class="fonte-headline fs-headline-md text-on-surface"><?= Http::e((string)($system['name'] ?? '') !== '' ? (string)$system['name'] : $id) ?></h2>
             <?php if ($id !== ''): ?>
               <span class="px-2 py-0-5 rounded bg-surface-container border border-outline-variant fonte-mono fs-mono-sm text-on-surface-variant"><?= Http::e($id) ?></span>
             <?php endif; ?>
+            <span class="status-dot" id="status-sistema" data-status="<?= Http::e($statusSistema === 'unknown' ? '' : $statusSistema) ?>" title="Status das chaves"></span>
           </div>
           <p class="fs-body-sm text-on-surface-variant mt-0-5">
             O endere&ccedil;o e a pasta dizem onde o sistema vive; as chaves ficam trancadas no cofre.
           </p>
         </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <span class="fs-body-sm text-on-surface-variant" id="teste-resumo" aria-live="polite">
+          <?= $contagem['ok'] ?> ok &middot; <?= $contagem['fail'] ?> falha(s) &middot; <?= $contagem['unknown'] ?> sem teste
+        </span>
+        <button type="button" class="btn-secondary" id="btn-testar-todas" onclick="testarTodas(this)">
+          <span class="material-symbols-outlined fs-headline-md" aria-hidden="true">network_check</span>
+          <span>Testar todas as chaves</span>
+        </button>
       </div>
     </div>
 
@@ -85,8 +95,8 @@ $acaoHeader = '
     </div>
   </section>
 
-  <!-- Chaves e vari&aacute;veis -->
-  <section aria-label="Chaves e vari&aacute;veis" class="bg-surface-container-low border border-outline-variant rounded-md p-4 flex flex-col gap-4 mt-4">
+  <!-- Chaves e variáveis -->
+  <section aria-label="Chaves e variáveis" class="bg-surface-container-low border border-outline-variant rounded-md p-4 flex flex-col gap-4 mt-4">
     <div class="flex flex-wrap items-center justify-between gap-3">
       <div>
         <div class="flex items-center gap-2">
@@ -105,14 +115,15 @@ $acaoHeader = '
     </div>
 
     <div class="w-full overflow-x-auto border border-outline-variant rounded bg-surface-container">
-      <table>
+      <table class="tabela-variaveis">
         <thead>
           <tr>
-            <th scope="col" style="min-width:190px">Nome (ex.: GROQ_API_KEY)</th>
-            <th scope="col" style="min-width:170px">Servi&ccedil;o</th>
-            <th scope="col" style="min-width:240px">Valor secreto</th>
-            <th scope="col" style="min-width:110px">Status</th>
-            <th scope="col" style="width:70px;text-align:right">Apagar</th>
+            <th scope="col" style="width:44px" title="Status do &uacute;ltimo teste">&nbsp;</th>
+            <th scope="col" style="min-width:180px">Nome (ex.: GROQ_API_KEY)</th>
+            <th scope="col" style="min-width:160px">Servi&ccedil;o</th>
+            <th scope="col" style="min-width:220px">Valor secreto</th>
+            <th scope="col" style="min-width:100px">Ativo</th>
+            <th scope="col" style="width:110px;text-align:right">A&ccedil;&otilde;es</th>
           </tr>
         </thead>
         <tbody id="env-rows">
@@ -121,8 +132,15 @@ $acaoHeader = '
             $isActive = !empty($meta['active']);
             $servicoAtual = (string)($meta['service'] ?? 'custom');
             $mascarado = Http::mask((string)($meta['value'] ?? ''));
+            $statusVar = (string)($meta['status'] ?? '');
+            $tituloStatus = $statusVar === 'ok' ? 'Chave OK no &uacute;ltimo teste'
+                : ($statusVar === 'fail' ? 'Chave falhou no &uacute;ltimo teste'
+                : 'Ainda n&atilde;o testada');
           ?>
-          <tr class="env-row" data-idx="<?= $i ?>">
+          <tr class="env-row" data-idx="<?= $i ?>" data-var="<?= Http::e((string)$name) ?>">
+            <td>
+              <span class="status-dot" data-status="<?= Http::e($statusVar) ?>" title="<?= $tituloStatus ?>"></span>
+            </td>
             <td>
               <input type="text" name="var_name[<?= $i ?>]" value="<?= Http::e((string)$name) ?>" class="fonte-mono fs-mono-md" autocapitalize="none" autocorrect="off" spellcheck="false" required>
             </td>
@@ -148,15 +166,23 @@ $acaoHeader = '
                 <span class="fs-label-sm <?= $isActive ? 'text-primary' : 'text-on-surface-variant' ?>"><?= $isActive ? 'Ativo' : 'Inativo' ?></span>
               </label>
             </td>
-            <td style="text-align:right">
-              <button type="button" class="inline-flex items-center justify-center w-9 h-9 rounded bg-surface-container-high text-on-surface-variant border border-outline-variant hover-text-error hover-border-error transition-colors" aria-label="Apagar vari&aacute;vel">
-                <span class="material-symbols-outlined fs-headline-md" aria-hidden="true">delete</span>
-              </button>
+            <td>
+              <div class="flex items-center justify-end gap-1-5">
+                <button type="button" class="inline-flex items-center justify-center w-9 h-9 rounded bg-surface-container-high text-on-surface-variant border border-outline-variant hover-text-primary hover-border-primary transition-colors" data-action="test" aria-label="Testar esta chave" title="Testar esta chave">
+                  <span class="material-symbols-outlined fs-headline-md" aria-hidden="true">network_check</span>
+                </button>
+                <button type="button" class="inline-flex items-center justify-center w-9 h-9 rounded bg-surface-container-high text-on-surface-variant border border-outline-variant hover-text-error hover-border-error transition-colors" data-action="delete" aria-label="Apagar vari&aacute;vel" title="Apagar vari&aacute;vel">
+                  <span class="material-symbols-outlined fs-headline-md" aria-hidden="true">delete</span>
+                </button>
+              </div>
             </td>
           </tr>
         <?php $i++; endforeach; ?>
 
         <tr class="env-row" data-idx="<?= $i ?>" data-new="1">
+          <td>
+            <span class="status-dot" data-status="" title="Nova chave (salve antes de testar)"></span>
+          </td>
           <td>
             <input type="text" name="var_name[<?= $i ?>]" placeholder="GROQ_API_KEY" class="fonte-mono fs-mono-md" autocapitalize="none" autocorrect="off" spellcheck="false">
           </td>
@@ -206,5 +232,9 @@ $acaoHeader = '
   </section>
 </form>
 
-<script>window.WK_SERVICOS = <?= json_encode($servicos, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;</script>
+<script>
+  window.WK_SYS_ID   = <?= json_encode($id, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+  window.WK_TEST_URL = <?= json_encode(Http::url('test/'), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+  window.WK_SERVICOS = <?= json_encode($servicos, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+</script>
 <?php $content = ob_get_clean(); include __DIR__ . '/layout.php';

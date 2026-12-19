@@ -35,7 +35,7 @@ $iconeCor  = $iconeAviso === 'ok' ? 'text-primary' : ($iconeAviso === 'err' ? 't
       <div class="flex items-center gap-3">
         <a href="<?= Http::e(Http::url('dashboard')) ?>" class="logo-link" aria-label="Ir para o painel">
           <span class="logo-icon">
-            <span class="fonte-display fs-title-md" style="font-weight:700;letter-spacing:-.5px">WK</span>
+            <img src="<?= Http::e(Http::asset('assets/img/logo-wk.webp')) ?>" alt="WK Cofre">
           </span>
           <span class="logo-text">
             <span class="brand-name">wk-cofre</span>

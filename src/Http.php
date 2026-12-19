@@ -58,6 +58,31 @@ final class Http
         return trim((string)($_POST[$key] ?? $default));
     }
 
+    public static function get(string $key, string $default = ''): string
+    {
+        return trim((string)($_GET[$key] ?? $default));
+    }
+
+    public static function wantsJson(): bool
+    {
+        if (self::get('format') === 'json') {
+            return true;
+        }
+        $xhr = strtolower((string)($_SERVER['HTTP_X_REQUESTED_WITH'] ?? ''));
+        if ($xhr === 'xmlhttprequest') {
+            return true;
+        }
+        return str_contains(strtolower((string)($_SERVER['HTTP_ACCEPT'] ?? '')), 'application/json');
+    }
+
+    public static function json(array $payload, int $status = 200): never
+    {
+        http_response_code($status);
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        exit;
+    }
+
     public static function flash(?string $message = null, string $type = 'info'): ?array
     {
         if ($message !== null) {

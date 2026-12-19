@@ -1,6 +1,6 @@
 /* ============================================================================
    wk-cofre — JavaScript compartilhado
-   Depende das views renderizadas por views/system.php (tabela #env-rows)
+   Depende de: views/system.php (tabela #env-rows, window.WK_*)
    ============================================================================ */
 'use strict';
 
@@ -30,7 +30,6 @@ function nextEnvIndex(tbody) {
   return maior + 1;
 }
 
-/* Atualiza o texto do rótulo Ativo/Inativo de uma linha */
 function syncActiveLabel(checkbox) {
   var span = checkbox.parentElement.querySelector('span');
   if (!span) { return; }
@@ -57,6 +56,7 @@ function addEnvRow() {
   tr.setAttribute('data-idx', String(idx));
   tr.setAttribute('data-new', '1');
   tr.innerHTML =
+    '<td><span class="status-dot" data-status="" title="Nova chave (salve antes de testar)"></span></td>' +
     '<td><input type="text" name="var_name[' + idx + ']" placeholder="GROQ_API_KEY" class="fonte-mono fs-mono-md" autocapitalize="none" autocorrect="off" spellcheck="false"></td>' +
     '<td><select name="var_service[' + idx + ']">' + options + '</select></td>' +
     '<td><div class="relative flex items-center">' +
@@ -70,11 +70,14 @@ function addEnvRow() {
       '<input type="checkbox" name="var_active[' + idx + ']" value="1" checked>' +
       '<span class="fs-label-sm text-primary">Ativo</span>' +
     '</label></td>' +
-    '<td style="text-align:right">' +
-      '<button type="button" class="inline-flex items-center justify-center w-9 h-9 rounded bg-surface-container-high text-on-surface-variant border border-outline-variant hover-text-error hover-border-error transition-colors" aria-label="Apagar variável">' +
+    '<td><div class="flex items-center justify-end gap-1-5">' +
+      '<button type="button" data-action="test" class="inline-flex items-center justify-center w-9 h-9 rounded bg-surface-container-high text-on-surface-variant border border-outline-variant hover-text-primary hover-border-primary transition-colors" aria-label="Testar esta chave" title="Testar esta chave">' +
+        '<span class="material-symbols-outlined fs-headline-md" aria-hidden="true">network_check</span>' +
+      '</button>' +
+      '<button type="button" data-action="delete" class="inline-flex items-center justify-center w-9 h-9 rounded bg-surface-container-high text-on-surface-variant border border-outline-variant hover-text-error hover-border-error transition-colors" aria-label="Apagar variável" title="Apagar variável">' +
         '<span class="material-symbols-outlined fs-headline-md" aria-hidden="true">delete</span>' +
       '</button>' +
-    '</td>';
+    '</div></td>';
 
   tbody.appendChild(tr);
   bindEnvRow(tr);
@@ -82,7 +85,7 @@ function addEnvRow() {
   if (nome) { nome.focus(); }
 }
 
-/* Remove uma linha de variável (com confirmação digitada, estilo GitHub) */
+/* Remove uma linha de variável (confirmação digitada, estilo GitHub) */
 function removeEnvRow(btn) {
   var tr = btn.closest('tr.env-row');
   if (!tr) { return; }
@@ -106,21 +109,150 @@ function removeEnvRow(btn) {
   }
 }
 
-/* Liga os eventos de uma linha (checkbox + botão de olho + lixeira) */
+/* ---------------------------------------------------------------------------
+   Teste de chaves (individual e do sistema inteiro)
+   --------------------------------------------------------------------------- */
+function atualizarStatusSistema(status) {
+  var el = document.getElementById('status-sistema');
+  if (!el) { return; }
+  el.setAttribute('data-status', status === 'unknown' ? '' : (status || ''));
+}
+
+function atualizarResumo(counts) {
+  var el = document.getElementById('teste-resumo');
+  if (!el || !counts) { return; }
+  el.textContent = counts.ok + ' ok · ' + counts.fail + ' falha(s) · ' + counts.unknown + ' sem teste';
+}
+
+function dotDaRow(tr) {
+  return tr ? tr.querySelector('.status-dot') : null;
+}
+
+function pintarDots(status) {
+  var tbody = envRowsTbody();
+  if (!tbody) { return; }
+  tbody.querySelectorAll('tr.env-row').forEach(function (tr) {
+    if (tr.getAttribute('data-new') === '1') { return; }
+    var dot = dotDaRow(tr);
+    if (dot) { dot.setAttribute('data-status', status); }
+  });
+}
+
+function testUrl(id, varName) {
+  var base = window.WK_TEST_URL || '/test/';
+  var url = base + encodeURIComponent(id) + '?format=json';
+  if (varName) { url += '&var=' + encodeURIComponent(varName); }
+  return url;
+}
+
+/* Testa uma única chave */
+async function testarChave(btn) {
+  var tr = btn.closest('tr.env-row');
+  var id = window.WK_SYS_ID || '';
+  var nome = tr ? (tr.getAttribute('data-var') || '') : '';
+
+  if (!id) { alert('Salve o sistema antes de testar.'); return; }
+  if (!nome || tr.getAttribute('data-new') === '1') {
+    alert('Salve o sistema antes de testar esta chave.');
+    return;
+  }
+
+  var dot = dotDaRow(tr);
+  var anterior = dot ? dot.getAttribute('data-status') : '';
+  if (dot) { dot.setAttribute('data-status', 'loading'); }
+  btn.disabled = true;
+
+  try {
+    var resp = await fetch(testUrl(id, nome), {
+      headers: { 'Accept': 'application/json' },
+      credentials: 'same-origin'
+    });
+    var data = await resp.json();
+    var info = data.results ? data.results[nome] : null;
+
+    if (dot) {
+      dot.setAttribute('data-status', info ? info.status : 'fail');
+      if (info) { dot.title = info.message; }
+    }
+    atualizarResumo(data.counts);
+    atualizarStatusSistema(data.status);
+
+    if (info && !info.ok) {
+      alert(nome + ': ' + info.message);
+    }
+  } catch (e) {
+    if (dot) { dot.setAttribute('data-status', anterior); }
+    alert('Não foi possível testar: ' + e.message);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+/* Testa todas as chaves do sistema aberto */
+async function testarTodas(btn) {
+  var id = window.WK_SYS_ID || '';
+  if (!id) { alert('Salve o sistema antes de testar.'); return; }
+
+  var htmlOriginal = btn.innerHTML;
+  btn.disabled = true;
+  btn.innerHTML = '<span class="material-symbols-outlined fs-headline-md">hourglass_top</span><span>Testando...</span>';
+  pintarDots('loading');
+
+  try {
+    var resp = await fetch(testUrl(id), {
+      headers: { 'Accept': 'application/json' },
+      credentials: 'same-origin'
+    });
+    var data = await resp.json();
+
+    var tbody = envRowsTbody();
+    if (tbody && data.results) {
+      Object.keys(data.results).forEach(function (nome) {
+        var tr = tbody.querySelector('tr.env-row[data-var="' + CSS.escape(nome) + '"]');
+        var dot = dotDaRow(tr);
+        if (dot) {
+          dot.setAttribute('data-status', data.results[nome].status);
+          dot.title = data.results[nome].message;
+        }
+      });
+    }
+    atualizarResumo(data.counts);
+    atualizarStatusSistema(data.status);
+
+    if (!data.tested) {
+      alert('Nenhuma chave com valor para testar neste sistema.');
+    }
+  } catch (e) {
+    pintarDots('');
+    alert('Não foi possível testar as chaves: ' + e.message);
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = htmlOriginal;
+  }
+}
+
+/* Liga os eventos de uma linha */
 function bindEnvRow(tr) {
   var check = tr.querySelector('input[type="checkbox"][name^="var_active"]');
   if (check) {
     check.addEventListener('change', function () { syncActiveLabel(check); });
   }
+
   var eye = tr.querySelector('.password-toggle');
   if (eye) {
     eye.addEventListener('click', function () {
       togglePassword(tr.querySelector('input[name^="var_value"]'), eye.querySelector('.material-symbols-outlined'));
     });
   }
-  var trash = tr.querySelector('button[aria-label="Apagar variável"]');
-  if (trash) {
-    trash.addEventListener('click', function () { removeEnvRow(trash); });
+
+  var testar = tr.querySelector('[data-action="test"]');
+  if (testar) {
+    testar.addEventListener('click', function () { testarChave(testar); });
+  }
+
+  var apagar = tr.querySelector('[data-action="delete"]');
+  if (apagar) {
+    apagar.addEventListener('click', function () { removeEnvRow(apagar); });
   }
 }
 

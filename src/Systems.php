@@ -25,6 +25,47 @@ final class Systems
         return self::DEFAULT_SERVICES[$service] ?? ucfirst($service);
     }
 
+    /**
+     * Status agregado do sistema a partir do último teste de cada chave.
+     * - 'fail'    => alguma chave testada falhou (vermelho)
+     * - 'ok'      => todas as chaves testadas passaram (verde)
+     * - 'unknown' => nada testado ainda (neutro)
+     */
+    public static function status(array $system): string
+    {
+        $temOk = false;
+        foreach ((array)($system['vars'] ?? []) as $meta) {
+            $st = (string)($meta['status'] ?? '');
+            if ($st === 'fail') {
+                return 'fail';
+            }
+            if ($st === 'ok') {
+                $temOk = true;
+            }
+        }
+        return $temOk ? 'ok' : 'unknown';
+    }
+
+    /**
+     * Conta quantas chaves estão ok, falhando e sem teste.
+     * @return array{ok:int,fail:int,unknown:int}
+     */
+    public static function statusCount(array $system): array
+    {
+        $out = ['ok' => 0, 'fail' => 0, 'unknown' => 0];
+        foreach ((array)($system['vars'] ?? []) as $meta) {
+            $st = (string)($meta['status'] ?? '');
+            if ($st === 'ok') {
+                $out['ok']++;
+            } elseif ($st === 'fail') {
+                $out['fail']++;
+            } else {
+                $out['unknown']++;
+            }
+        }
+        return $out;
+    }
+
     public static function seedDefaults(): array
     {
         $analise = self::newSystem('wk-analise');
@@ -118,8 +159,9 @@ final class Systems
             $isActive = !empty($activeRaw) && (string)$activeRaw !== '0';
 
             $previous = $vars[$name] ?? [];
+            $valorAnterior = (string)($previous['value'] ?? '');
             if ($rawValue === '__KEEP__' || ($rawValue === '' && array_key_exists('value', $previous))) {
-                $rawValue = (string)($previous['value'] ?? '');
+                $rawValue = $valorAnterior;
             }
             $vars[$name] = [
                 'service' => array_key_exists($service, self::DEFAULT_SERVICES) ? $service : 'custom',
@@ -127,6 +169,13 @@ final class Systems
                 'label' => self::serviceLabel($service),
                 'active' => $isActive,
             ];
+            // Mantém o resultado do último teste, desde que o valor não tenha mudado.
+            if ($rawValue === $valorAnterior && isset($previous['status'])) {
+                $vars[$name]['status'] = (string)$previous['status'];
+                if (isset($previous['checked_at'])) {
+                    $vars[$name]['checked_at'] = (string)$previous['checked_at'];
+                }
+            }
         }
         ksort($vars);
         $system['vars'] = $vars;

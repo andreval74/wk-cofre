@@ -1,0 +1,386 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>wk-cofre — Cofre central de chaves e .env.local | WebKeeper</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#4EDEA3',
+        'on-primary': '#003824',
+        'primary-container': '#10B981',
+        'on-primary-container': '#002113',
+        'secondary': '#FFB690',
+        'on-secondary': '#552100',
+        'secondary-container': '#EC6A06',
+        'on-secondary-container': '#2A2A2A',
+        'tertiary': '#FFB3AF',
+        'on-tertiary': '#650911',
+        'tertiary-container': '#FC7C78',
+        'on-tertiary-container': '#410005',
+        'error': '#FFB4AB',
+        'on-error': '#690005',
+        'error-container': '#93000A',
+        'on-error-container': '#FFDAD6',
+        'background': '#0E1513',
+        'on-background': '#DDE4E0',
+        'surface': '#0E1513',
+        'surface-dim': '#09100E',
+        'surface-bright': '#333B38',
+        'surface-container-lowest': '#09100E',
+        'surface-container-low': '#161D1B',
+        'surface-container': '#1A211F',
+        'surface-container-high': '#242B29',
+        'surface-container-highest': '#2F3634',
+        'on-surface': '#DDE4E0',
+        'surface-variant': '#3C4A42',
+        'on-surface-variant': '#BBCABF',
+        'outline': '#86948A',
+        'outline-variant': '#2B3230',
+        'inverse-surface': '#DDE4E0',
+        'inverse-on-surface': '#2B3230',
+        'inverse-primary': '#006C49',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '28px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Geist"', 'sans-serif'],
+        'body': ['"Geist"', 'sans-serif'],
+        'label': ['"Geist"', 'sans-serif'],
+        'mono': ['"Geist Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '54px', letterSpacing: '-1px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-sm': ['36px', { lineHeight: '42px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-sm-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary/20 selection:text-primary">
+
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Top Site Navigation -->
+    <header class="sticky top-0 z-30 bg-surface/95 border-b border-outline-variant">
+      <div class="max-w-6xl mx-auto px-page-margin h-16 flex items-center justify-between gap-gutter-md">
+        <a href="#" class="flex items-center gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded">
+          <div class="w-9 h-9 rounded bg-secondary-container flex items-center justify-center">
+            <span class="font-display text-title-md text-on-secondary-container" data-design-text-token="title-md">WK</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="font-headline text-title-md text-on-surface leading-none" data-design-text-token="title-md">wk-cofre</span>
+            <span class="font-mono text-mono-sm text-on-surface-variant leading-none mt-1" data-design-text-token="mono-sm">WebKeeper</span>
+          </div>
+        </a>
+
+        <nav aria-label="Navegação principal" class="hidden md:flex items-center gap-gutter-lg">
+          <a href="#fluxo" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-lg">Como funciona</span>
+          </a>
+          <a href="#seguranca" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-lg">Segurança</span>
+          </a>
+          <a href="#acesso" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-lg">Acesso ao cofre</span>
+          </a>
+        </nav>
+
+        <div class="flex items-center gap-gutter-sm">
+          <a href="../login/Login.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-2 rounded bg-primary text-on-primary font-label text-label-lg hover:bg-primary-container transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">lock_open</span>
+            <span data-design-text-token="label-lg">Acessar cofre</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1">
+      <!-- Hero Section -->
+      <section class="max-w-6xl mx-auto px-page-margin py-section">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+          <div class="lg:col-span-6 flex flex-col gap-gutter-lg">
+            <div class="inline-flex items-center gap-2 self-start px-3 py-1 rounded-full bg-surface-container border border-outline-variant">
+              <span class="w-2 h-2 rounded-full bg-primary" aria-hidden="true"></span>
+              <span class="font-mono text-mono-sm text-primary" data-design-text-token="mono-sm">Cofre central · Criptografia local</span>
+            </div>
+
+            <h1 class="font-display text-display-lg-mobile lg:text-display-lg text-on-surface text-balance" data-design-text-token="display-lg">
+              Suas chaves de API trancadas no cofre, prontas para cada sistema.
+            </h1>
+
+            <p class="font-body text-body-lg text-on-surface-variant max-w-prose text-pretty" data-design-text-token="body-lg">
+              Centralize credenciais de projetos locais e de clientes em um único painel criptografado. Gere arquivos <span class="font-mono text-mono-md text-on-surface">.env.local</span> com um clique, mantenha o <span class="font-mono text-mono-md text-on-surface">.env.example</span> limpo para o GitHub e teste serviços sem expor segredos na tela.
+            </p>
+
+            <div class="flex flex-wrap items-center gap-gutter-md">
+              <a href="#acesso" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded bg-secondary-container text-on-secondary-container font-label text-label-lg hover:opacity-95 transition-opacity duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary">
+                <span class="material-symbols-outlined text-headline-md" aria-hidden="true">shield_lock</span>
+                <span data-design-text-token="label-lg">Desbloquear cofre</span>
+              </a>
+
+              <a href="#fluxo" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded bg-surface-container-high text-on-surface border border-outline-variant font-label text-label-lg hover:bg-surface-bright transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                <span data-design-text-token="label-lg">Ver os 4 passos</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Interactive Technical Vault Preview -->
+          <div class="lg:col-span-6">
+            <div class="bg-surface-container-low border border-outline-variant rounded-md overflow-hidden">
+              <div class="px-gutter-md py-3 bg-surface-container border-b border-outline-variant flex items-center justify-between gap-gutter-sm">
+                <div class="flex items-center gap-2">
+                  <span class="material-symbols-outlined text-primary text-headline-md" aria-hidden="true">terminal</span>
+                  <span class="font-mono text-mono-sm text-on-surface" data-design-text-token="mono-sm">WK Análise · wk-analise</span>
+                </div>
+                <div class="inline-flex rounded bg-surface-container-lowest p-0.5 border border-outline-variant" role="tablist" aria-label="Formato de saída">
+                  <button type="button" id="tab-env-local" onclick="switchPreview(&#39;local&#39;)" class="px-2.5 py-1 rounded-sm bg-primary text-on-primary font-mono text-mono-sm transition-colors duration-state-change ease-state-change">
+                    <span data-design-text-token="mono-sm">.env.local</span>
+                  </button>
+                  <button type="button" id="tab-env-example" onclick="switchPreview(&#39;example&#39;)" class="px-2.5 py-1 rounded-sm text-on-surface-variant hover:text-on-surface font-mono text-mono-sm transition-colors duration-state-change ease-state-change">
+                    <span data-design-text-token="mono-sm">.env.example</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="p-gutter-lg bg-surface-container-lowest font-mono text-mono-md space-y-3">
+                <div class="flex items-center justify-between text-on-surface-variant border-b border-outline-variant pb-2">
+                  <span class="text-mono-sm" data-design-text-token="mono-sm">Destino: C:\xampp\htdocs\wk-analise</span>
+                  <span id="preview-badge" class="px-2 py-0.5 rounded-full bg-primary/15 text-primary text-label-sm font-label" data-design-text-token="label-sm">Protegido</span>
+                </div>
+
+                <div id="panel-env-local" class="space-y-2">
+                  <p class="text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm"># Gerado automaticamente pelo wk-cofre</p>
+                  <p class="text-on-surface" data-design-text-token="mono-md">GROQ_API_KEY=<span class="text-primary">gsk_1234••••••••9012</span></p>
+                  <p class="text-on-surface" data-design-text-token="mono-md">GROQ_MODEL=<span class="text-primary">llama-3.3-70b-versatile</span></p>
+                  <p class="text-on-surface" data-design-text-token="mono-md">WK_OWNER=<span class="text-secondary">minha_administracao</span></p>
+                </div>
+
+                <div id="panel-env-example" class="space-y-2 hidden">
+                  <p class="text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm"># Molde seguro para commit no GitHub</p>
+                  <p class="text-on-surface" data-design-text-token="mono-md">GROQ_API_KEY=<span class="text-outline">cole_sua_chave_aqui</span></p>
+                  <p class="text-on-surface" data-design-text-token="mono-md">GROQ_MODEL=<span class="text-outline">modelo_groq</span></p>
+                  <p class="text-on-surface" data-design-text-token="mono-md">WK_OWNER=<span class="text-outline"></span></p>
+                </div>
+              </div>
+
+              <div class="px-gutter-md py-3 bg-surface-container border-t border-outline-variant flex items-center justify-between">
+                <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Última verificação: resposta HTTP 200 OK</span>
+                <span class="inline-flex items-center gap-1.5 font-label text-label-sm text-primary" data-design-text-token="label-sm">
+                  <span class="material-symbols-outlined text-body-md" aria-hidden="true">verified_user</span>
+                  Criptografado
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4-Step Architecture Section -->
+      <section id="fluxo" class="border-t border-outline-variant bg-surface-container-low/50 py-section">
+        <div class="max-w-6xl mx-auto px-page-margin">
+          <div class="mb-gutter-xl">
+            <h2 class="font-headline text-display-sm-mobile lg:text-display-sm text-on-surface mb-2" data-design-text-token="display-sm">
+              Como funciona o wk-cofre
+            </h2>
+            <p class="font-body text-body-lg text-on-surface-variant max-w-prose" data-design-text-token="body-lg">
+              Quatro etapas objetivas para manter suas chaves seguras fora do repositório e aplicadas nos diretórios certos.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-gutter-md items-stretch">
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-surface-container-low border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-sm">
+              <div class="w-10 h-10 rounded bg-surface-container-high border border-outline-variant flex items-center justify-center text-primary">
+                <span class="material-symbols-outlined text-headline-md" aria-hidden="true">lock</span>
+              </div>
+              <h3 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Cofre</h3>
+              <p class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
+                Guarda todas as chaves de IA, bancos e APIs com criptografia centralizada por sistema.
+              </p>
+            </article>
+
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-surface-container-low border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-sm">
+              <div class="w-10 h-10 rounded bg-surface-container-high border border-outline-variant flex items-center justify-center text-primary">
+                <span class="material-symbols-outlined text-headline-md" aria-hidden="true">description</span>
+              </div>
+              <h3 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">.env.local</h3>
+              <p class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
+                Arquivo gerado na pasta de destino ao clicar em Aplicar. Nunca é enviado para o GitHub.
+              </p>
+            </article>
+
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-surface-container-low border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-sm">
+              <div class="w-10 h-10 rounded bg-surface-container-high border border-outline-variant flex items-center justify-center text-secondary">
+                <span class="material-symbols-outlined text-headline-md" aria-hidden="true">schema</span>
+              </div>
+              <h3 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">.env.example</h3>
+              <p class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
+                Molde limpo apenas com os nomes das variáveis, sem valores secretos, seguro para versionamento.
+              </p>
+            </article>
+
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-surface-container-low border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-sm">
+              <div class="w-10 h-10 rounded bg-surface-container-high border border-outline-variant flex items-center justify-center text-primary">
+                <span class="material-symbols-outlined text-headline-md" aria-hidden="true">verified</span>
+              </div>
+              <h3 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Testar</h3>
+              <p class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
+                Consulta o serviço externo para confirmar se a chave responde, sem revelar o segredo na interface.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Security & Access Portal -->
+      <section id="seguranca" class="max-w-6xl mx-auto px-page-margin py-section">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+          <div class="lg:col-span-6 flex flex-col gap-gutter-md">
+            <h2 class="font-headline text-display-sm-mobile lg:text-display-sm text-on-surface" data-design-text-token="display-sm">
+              Separação clara entre suas chaves e as do cliente
+            </h2>
+            <p class="font-body text-body-lg text-on-surface-variant text-pretty" data-design-text-token="body-lg">
+              Ideal para agências e desenvolvedores que mantêm sistemas próprios em servidor local e projetos entregues para compradores.
+            </p>
+            <ul class="space-y-3 pt-2">
+              <li class="flex items-start gap-3">
+                <span class="material-symbols-outlined text-primary text-headline-md mt-0.5" aria-hidden="true">check_circle</span>
+                <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Controle de propriedade por sistema: <strong class="font-semibold">Minha</strong> ou <strong class="font-semibold">Cliente</strong>.</span>
+              </li>
+              <li class="flex items-start gap-3">
+                <span class="material-symbols-outlined text-primary text-headline-md mt-0.5" aria-hidden="true">check_circle</span>
+                <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Mascaramento automático de segredos com ativação individual por linha.</span>
+              </li>
+              <li class="flex items-start gap-3">
+                <span class="material-symbols-outlined text-primary text-headline-md mt-0.5" aria-hidden="true">check_circle</span>
+                <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Mapeamento direto de pastas locais como <span class="font-mono text-mono-sm text-primary">C:\xampp\htdocs\...</span></span>
+              </li>
+            </ul>
+          </div>
+
+          <div id="acesso" class="lg:col-span-6">
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-surface-container border border-outline-variant rounded-md p-gutter-xl flex flex-col gap-gutter-lg">
+              <header class="flex items-center justify-between gap-gutter-sm">
+                <div>
+                  <h3 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Acessar cofre central</h3>
+                  <p class="font-body text-body-sm text-on-surface-variant mt-1" data-design-text-token="body-sm">Informe suas credenciais WebKeeper para abrir o painel.</p>
+                </div>
+                <span class="material-symbols-outlined text-primary text-headline-lg" aria-hidden="true">vpn_key</span>
+              </header>
+
+              <form class="flex flex-col gap-gutter-md" onsubmit="event.preventDefault();">
+                <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-1.5">
+                  <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">E-mail ou usuário</span>
+                  <input type="email" placeholder="admin@webkeeper.com.br" class="w-full rounded bg-surface-container-lowest border border-outline-variant px-3 py-2.5 font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+                </label>
+
+                <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="password" class="flex flex-col gap-1.5">
+                  <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Chave mestra do cofre</span>
+                  <input type="password" placeholder="••••••••••••••••" autocomplete="current-password" class="w-full rounded bg-surface-container-lowest border border-outline-variant px-3 py-2.5 font-mono text-mono-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+                </label>
+
+                <div class="pt-2 flex flex-wrap items-center justify-between gap-gutter-sm">
+                  <a href="../dashboard/Dashboard.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-3 rounded bg-secondary-container text-on-secondary-container font-label text-label-lg hover:opacity-95 transition-opacity duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary">
+                    <span class="material-symbols-outlined text-headline-md" aria-hidden="true">lock_open</span>
+                    <span data-design-text-token="label-lg">Entrar no painel</span>
+                  </a>
+                </div>
+              </form>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="border-t border-outline-variant bg-surface-container-lowest">
+      <div class="max-w-6xl mx-auto px-page-margin py-gutter-lg flex flex-wrap items-center justify-between gap-gutter-md">
+        <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Cofre local · ©2026 · WebKeeper</span>
+        <span class="font-mono text-mono-sm text-outline" data-design-text-token="mono-sm">wkcofre.webkeeper.com.br</span>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    function switchPreview(mode) {
+      const localTab = document.getElementById('tab-env-local');
+      const exampleTab = document.getElementById('tab-env-example');
+      const localPanel = document.getElementById('panel-env-local');
+      const examplePanel = document.getElementById('panel-env-example');
+      const badge = document.getElementById('preview-badge');
+
+      if (mode === 'local') {
+        localPanel.classList.remove('hidden');
+        examplePanel.classList.add('hidden');
+        localTab.classList.add('bg-primary', 'text-on-primary');
+        localTab.classList.remove('text-on-surface-variant');
+        exampleTab.classList.remove('bg-primary', 'text-on-primary');
+        exampleTab.classList.add('text-on-surface-variant');
+        badge.textContent = 'Protegido';
+      } else {
+        examplePanel.classList.remove('hidden');
+        localPanel.classList.add('hidden');
+        exampleTab.classList.add('bg-primary', 'text-on-primary');
+        exampleTab.classList.remove('text-on-surface-variant');
+        localTab.classList.remove('bg-primary', 'text-on-primary');
+        localTab.classList.add('text-on-surface-variant');
+        badge.textContent = 'Público / Git';
+      }
+    }
+  </script>
+
+
+</body></html>

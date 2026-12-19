@@ -9,10 +9,8 @@ $chaves = 0;          // variáveis com valor preenchido
 $destinos = 0;        // sistemas com pasta definida
 $clientes = 0;        // sistemas do cliente
 $comChave = 0;        // sistemas que têm ao menos uma chave preenchida
-$cores = ['laranja', 'azul', 'verde', 'amarelo', 'roxo', 'rosa', 'ciano'];
-$corPorId = [];
 
-foreach ($systems as $i => $s) {
+foreach ($systems as $s) {
     $temChave = false;
     foreach ((array)($s['vars'] ?? []) as $meta) {
         if ((string)($meta['value'] ?? '') !== '') {
@@ -29,7 +27,6 @@ foreach ($systems as $i => $s) {
     if (($s['owner'] ?? 'minha') === 'cliente') {
         $clientes++;
     }
-    $corPorId[(string)($s['id'] ?? '')] = $cores[$i % count($cores)];
 }
 
 $pctDestino = $total > 0 ? (int)round($destinos / $total * 100) : 0;
@@ -46,16 +43,6 @@ $acaoHeader = '
     <span>Sair</span>
   </a>
 ';
-
-$corBg = [
-    'laranja' => 'bg-secondary-container',
-    'azul'    => 'bg-primary-container',
-    'verde'   => 'bg-primary-container',
-    'amarelo' => 'bg-secondary-container',
-    'roxo'    => 'bg-tertiary-container',
-    'rosa'    => 'bg-tertiary-container',
-    'ciano'   => 'bg-primary-container',
-];
 ?>
 
 <section aria-label="Resumo do cofre" class="kpi-grid">
@@ -164,6 +151,12 @@ $corBg = [
     <button type="button" onclick="filterSystems('Cliente', this)" class="filter-chip bg-surface-container-low border border-outline-variant text-on-surface-variant">
       <span>Cliente (<?= $clientes ?>)</span>
     </button>
+
+    <span class="flex items-center gap-3 fs-body-sm text-on-surface-variant ml-1" aria-label="Legenda de status">
+      <span class="inline-flex items-center gap-1"><span class="status-dot" data-status="ok"></span> ok</span>
+      <span class="inline-flex items-center gap-1"><span class="status-dot" data-status="fail"></span> falha</span>
+      <span class="inline-flex items-center gap-1"><span class="status-dot"></span> sem teste</span>
+    </span>
   </div>
 
   <div class="relative w-full sm:w-80">
@@ -184,9 +177,8 @@ $corBg = [
       <table>
         <thead>
           <tr>
-            <th scope="col" style="width:44px">Cor</th>
+            <th scope="col" style="width:70px" title="Status do &uacute;ltimo teste das chaves">Status</th>
             <th scope="col">Nome / Site</th>
-            <th scope="col" class="col-opcional" style="width:150px">ID</th>
             <th scope="col" class="col-opcional">Pasta do sistema</th>
             <th scope="col" style="width:90px;text-align:center">Chaves</th>
             <th scope="col" style="width:110px">Dono</th>
@@ -199,13 +191,22 @@ $corBg = [
             $id = (string)($system['id'] ?? '');
             $vars = is_array($system['vars'] ?? null) ? $system['vars'] : [];
             $owner = ($system['owner'] ?? 'minha') === 'cliente' ? 'Cliente' : 'Minha';
-            $cor = $corPorId[$id] ?? 'laranja';
-            $bg = $corBg[$cor] ?? 'bg-secondary-container';
             $nome = (string)($system['name'] ?? '') !== '' ? (string)$system['name'] : $id;
+            $statusSis = Systems::status($system);
+            $cont = Systems::statusCount($system);
+            $statusAttr = $statusSis === 'unknown' ? '' : $statusSis;
+            $statusTitulo = $statusSis === 'ok'
+                ? 'Todas as chaves testadas passaram'
+                : ($statusSis === 'fail'
+                    ? 'Uma ou mais chaves falharam no teste'
+                    : 'Nenhuma chave testada ainda');
           ?>
           <tr data-owner="<?= $owner ?>" class="system-row hover-bg-surface-container transition-colors">
             <td>
-              <span class="badge-dot <?= $bg ?>" role="img" aria-label="Cor do sistema"></span>
+              <div class="flex flex-col gap-1">
+                <span class="status-dot" data-status="<?= Http::e($statusAttr) ?>" title="<?= Http::e($statusTitulo) ?>"></span>
+                <span class="fonte-mono fs-mono-sm text-outline" title="ok / falhas / sem teste"><?= $cont['ok'] ?>/<?= $cont['fail'] ?>/<?= $cont['unknown'] ?></span>
+              </div>
             </td>
             <td>
               <div class="flex flex-col gap-0-5">
@@ -216,9 +217,6 @@ $corBg = [
                   <span class="fs-body-sm text-outline">&mdash; sem dom&iacute;nio &mdash;</span>
                 <?php endif; ?>
               </div>
-            </td>
-            <td class="col-opcional">
-              <span class="badge-status"><?= Http::e($id) ?></span>
             </td>
             <td class="col-opcional">
               <?php if (!empty($system['target_dir'])): ?>
