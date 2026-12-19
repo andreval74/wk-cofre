@@ -66,6 +66,40 @@ final class Systems
         return $out;
     }
 
+    /**
+     * Rotação: 'off' (sem aviso), 'pending' (sem data), 'soon', 'overdue' ou 'ok'.
+     */
+    public static function rotationStatus(array $system): string
+    {
+        $cfg = $system['rotacao'] ?? [];
+        $dias = (int)($cfg['dias'] ?? 0);
+        if ($dias <= 0 || empty($cfg['lembrete'])) { return 'off'; }
+        $ultima = (string)($cfg['ultima'] ?? '');
+        if ($ultima === '') { return 'pending'; }
+        $ts = strtotime($ultima);
+        if ($ts === false) { return 'pending'; }
+        $idade = (time() - $ts) / 86400;
+        if ($idade >= $dias) { return 'overdue'; }
+        if ($idade >= $dias * 0.8) { return 'soon'; }
+        return 'ok';
+    }
+
+    public static function rotationLabel(array $system): string
+    {
+        $cfg = $system['rotacao'] ?? [];
+        $dias = (int)($cfg['dias'] ?? 0);
+        $status = self::rotationStatus($system);
+        if ($status === 'off') { return 'sem aviso'; }
+        if ($status === 'pending') { return 'nunca registrada'; }
+        $ultima = (string)($cfg['ultima'] ?? '');
+        $ts = strtotime($ultima);
+        if ($ts === false) { return 'data inválida'; }
+        $restam = max(0, $dias - (int)floor((time() - $ts) / 86400));
+        if ($status === 'overdue') { return 'vencida (' . $dias . 'd)'; }
+        if ($status === 'soon') { return 'vence em ' . $restam . 'd'; }
+        return 'ok (' . $restam . 'd)';
+    }
+
     public static function seedDefaults(): array
     {
         $analise = self::newSystem('wk-analise');
@@ -110,6 +144,8 @@ final class Systems
             'vars' => [],
             'env_example' => '',
             'updated_at' => date('c'),
+            'deploy' => ['type' => 'local', 'url' => '', 'secret' => '', 'repo' => '', 'env' => ''],
+            'rotacao' => ['dias' => 90, 'lembrete' => true],
         ];
     }
 
@@ -134,6 +170,12 @@ final class Systems
             ? Http::post('owner')
             : (string)($system['owner'] ?? 'minha');
         $system['notes'] = trim((string)($_POST['notes'] ?? ($system['notes'] ?? '')));
+        $system['rotacao'] = [
+            'dias' => max(0, min(3650, (int)($_POST['rotacao_dias'] ?? ($system['rotacao']['dias'] ?? 90)))),
+            'lembrete' => !empty($_POST['rotacao_lembrete'] ?? ($system['rotacao']['lembrete'] ?? true)),
+            'ultima' => $system['rotacao']['ultima'] ?? null,
+        ];
+        $system = Targets::normalize($_POST, $system);
         $system['updated_at'] = date('c');
 
         $names = (array)($_POST['var_name'] ?? []);

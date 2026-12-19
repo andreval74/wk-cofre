@@ -9,8 +9,13 @@ $chaves = 0;          // variáveis com valor preenchido
 $destinos = 0;        // sistemas com pasta definida
 $clientes = 0;        // sistemas do cliente
 $comChave = 0;        // sistemas que têm ao menos uma chave preenchida
+$rotacaoVencida = 0;  // sistemas com rotação vencida
+$rotacaoProxima = 0;  // sistemas com rotação próxima
 
 foreach ($systems as $s) {
+    $rot = Systems::rotationStatus($s);
+    if ($rot === 'overdue') { $rotacaoVencida++; }
+    if ($rot === 'soon') { $rotacaoProxima++; }
     $temChave = false;
     foreach ((array)($s['vars'] ?? []) as $meta) {
         if ((string)($meta['value'] ?? '') !== '') {
@@ -94,7 +99,7 @@ $acaoHeader = '
     </header>
     <div class="flex items-center justify-between gap-2">
       <p class="fonte-display fs-display-lg text-on-surface tabular-nums"><?= $chaves ?></p>
-      <span class="fonte-mono fs-mono-sm text-primary"><?= $comChave ?> sistema(s) com chave</span>
+      <span class="fonte-mono fs-mono-sm <?= $rotacaoVencida > 0 ? 'text-error' : 'text-primary' ?>"><?= $comChave ?> sistema(s) com chave<?php if ($rotacaoVencida > 0): ?> &middot; <?= $rotacaoVencida ?> rota&ccedil;&atilde;o vencida<?= $rotacaoVencida > 1 ? 's' : '' ?><?php elseif ($rotacaoProxima > 0): ?> &middot; <?= $rotacaoProxima ?> rota&ccedil;&atilde;o pr&oacute;xima<?php endif; ?></span>
     </div>
     <div class="flex flex-col gap-1">
       <div class="kpi-progress">
@@ -212,6 +217,9 @@ $acaoHeader = '
                 : ($statusSis === 'fail'
                     ? 'Uma ou mais chaves falharam no teste'
                     : 'Nenhuma chave testada ainda');
+            $rotStatus = Systems::rotationStatus($system);
+            $rotTexto = Systems::rotationLabel($system);
+            $tipoDeploy = (string)($system['deploy']['type'] ?? 'local');
           ?>
           <tr data-owner="<?= $owner ?>" class="system-row hover-bg-surface-container transition-colors">
             <td>
@@ -227,6 +235,12 @@ $acaoHeader = '
                   <a href="<?= Http::e((string)$system['domain']) ?>" target="_blank" rel="noopener" class="fonte-mono fs-mono-sm text-secondary hover-text-primary truncate"><?= Http::e((string)$system['domain']) ?></a>
                 <?php else: ?>
                   <span class="fs-body-sm text-outline">&mdash; sem dom&iacute;nio &mdash;</span>
+                <?php endif; ?>
+                <?php if ($rotStatus === 'overdue' || $rotStatus === 'soon'): ?>
+                  <span class="inline-flex items-center gap-1 fs-label-sm <?= $rotStatus === 'overdue' ? 'text-error' : 'text-secondary' ?>" title="Rotação de chaves">
+                    <span class="material-symbols-outlined fs-body-md" aria-hidden="true">autorenew</span>
+                    <?= Http::e($rotTexto) ?>
+                  </span>
                 <?php endif; ?>
               </div>
             </td>
@@ -255,7 +269,7 @@ $acaoHeader = '
                 </a>
                 <form method="post" action="<?= Http::e(Http::url('apply/' . rawurlencode($id))) ?>" style="margin:0;display:inline" onsubmit="return confirm('Aplicar as chaves deste sistema no site?')">
                   <input type="hidden" name="csrf" value="<?= Http::e(Http::csrfToken()) ?>">
-                  <button type="submit" class="inline-flex items-center justify-center w-9 h-9 rounded bg-primary-15 text-primary border border-primary-40 hover-bg-primary-25 transition-colors" title="Aplicar .env.local" aria-label="Aplicar .env.local de <?= Http::e($nome) ?>">
+                  <button type="submit" class="inline-flex items-center justify-center w-9 h-9 rounded bg-primary-15 text-primary border border-primary-40 hover-bg-primary-25 transition-colors" title="Aplicar em: <?= Http::e(Targets::TIPOS[$tipoDeploy] ?? $tipoDeploy) ?>" aria-label="Aplicar configuração de <?= Http::e($nome) ?>">
                     <span class="material-symbols-outlined fs-headline-md" aria-hidden="true">send</span>
                   </button>
                 </form>

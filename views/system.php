@@ -9,6 +9,12 @@ $vars = is_array($system['vars'] ?? null) ? $system['vars'] : [];
 $servicos = Systems::services();
 $statusSistema = Systems::status($system);
 $contagem = Systems::statusCount($system);
+$deploy = is_array($system['deploy'] ?? null) ? $system['deploy'] : [];
+$tipoDeploy = (string)($deploy['type'] ?? 'local');
+$temSegredoDeploy = (string)($deploy['secret'] ?? '') !== '';
+$rotacao = is_array($system['rotacao'] ?? null) ? $system['rotacao'] : [];
+$ultimoEnvio = (string)($deploy['last_at'] ?? '');
+$estadoEnvio = (string)($deploy['last_status'] ?? '');
 
 $acaoHeader = '
   <a href="' . Http::e(Http::url('dashboard')) . '" class="btn-secondary">
@@ -91,6 +97,113 @@ $acaoHeader = '
       <div class="form-field">
         <label for="f-notes">Observa&ccedil;&otilde;es</label>
         <input id="f-notes" type="text" name="notes" value="<?= Http::e((string)($system['notes'] ?? '')) ?>" placeholder="Ex.: vendido para o cliente Jo&atilde;o, chave renovada em 12/2026">
+      </div>
+    </div>
+  </section>
+
+  <!-- Destino da configuração -->
+  <section aria-label="Destino da configuração" class="bg-surface-container-low border border-outline-variant rounded-md p-4 flex flex-col gap-4 mt-4">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-primary fs-headline-md" aria-hidden="true">send</span>
+          <h2 class="fonte-headline fs-headline-md text-on-surface">Para onde vai a configuração?</h2>
+        </div>
+        <p class="fs-body-sm text-on-surface-variant mt-0-5">
+          Ao clicar em <strong class="text-primary">Salvar e aplicar</strong>, as chaves ativas vão para o destino escolhido. Valores reais nunca entram no Git.
+        </p>
+      </div>
+      <?php if ($id !== ''): ?>
+        <button type="submit" formaction="<?= Http::e(Http::url('target-test/' . rawurlencode($id))) ?>" class="btn-secondary">
+          <span class="material-symbols-outlined fs-headline-md" aria-hidden="true">cloud_sync</span>
+          <span>Testar destino</span>
+        </button>
+      <?php endif; ?>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+      <div class="form-field">
+        <label for="f-deploy-type">Destino</label>
+        <select id="f-deploy-type" name="deploy_type">
+          <?php foreach (Targets::TIPOS as $key => $label): ?>
+            <option value="<?= Http::e((string)$key) ?>" <?= $tipoDeploy === $key ? 'selected' : '' ?>><?= Http::e((string)$label) ?></option>
+          <?php endforeach; ?>
+        </select>
+      </div>
+
+      <div class="form-field">
+        <label for="f-deploy-url">URL do agente (HTTPS)</label>
+        <input id="f-deploy-url" type="url" name="deploy_url" value="<?= Http::e((string)($deploy['url'] ?? '')) ?>" placeholder="https://site.com.br/wk-cofre/agente.php" autocapitalize="none" autocorrect="off" spellcheck="false" class="fonte-mono fs-mono-sm">
+      </div>
+
+      <div class="form-field">
+        <label for="f-deploy-secret">Token / segredo compartilhado</label>
+        <input id="f-deploy-secret" type="password" name="deploy_secret" value="" placeholder="<?= $temSegredoDeploy ? '__KEEP__ ou novo token' : 'token de acesso' ?>" autocomplete="new-password" class="fonte-mono fs-mono-sm">
+        <?php if ($temSegredoDeploy): ?>
+          <span class="fs-body-sm text-on-surface-variant">J&aacute; existe um token salvo. Deixe em branco para manter.</span>
+        <?php endif; ?>
+      </div>
+
+      <div class="form-field">
+        <label for="f-deploy-repo">Reposit&oacute;rio GitHub (dono/repo)</label>
+        <input id="f-deploy-repo" type="text" name="deploy_repo" value="<?= Http::e((string)($deploy['repo'] ?? '')) ?>" placeholder="andreval74/wk-rank" autocapitalize="none" autocorrect="off" spellcheck="false" class="fonte-mono fs-mono-sm">
+      </div>
+
+      <div class="form-field">
+        <label for="f-deploy-env">Ambiente no GitHub (opcional)</label>
+        <input id="f-deploy-env" type="text" name="deploy_env" value="<?= Http::e((string)($deploy['env'] ?? '')) ?>" placeholder="production" autocapitalize="none" autocorrect="off" spellcheck="false" class="fonte-mono fs-mono-sm">
+        <span class="fs-body-sm text-on-surface-variant">Em branco = Secrets do reposit&oacute;rio.</span>
+      </div>
+
+      <div class="form-field">
+        <label>&Uacute;ltimo envio</label>
+        <p class="fs-body-sm text-on-surface-variant">
+          <?php if ($ultimoEnvio !== ''): ?>
+            <span class="status-dot" data-status="<?= Http::e($estadoEnvio === 'ok' ? 'ok' : 'fail') ?>"></span>
+            <?= Http::e(date('d/m/Y H:i', (int)strtotime($ultimoEnvio))) ?> &middot; <?= $estadoEnvio === 'ok' ? 'sucesso' : 'falha' ?>
+          <?php else: ?>
+            Nenhum envio registrado.
+          <?php endif; ?>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Rotação de chaves -->
+  <section aria-label="Rotação de chaves" class="bg-surface-container-low border border-outline-variant rounded-md p-4 flex flex-col gap-4 mt-4">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-primary fs-headline-md" aria-hidden="true">autorenew</span>
+          <h2 class="fonte-headline fs-headline-md text-on-surface">Rotação de chaves</h2>
+        </div>
+        <p class="fs-body-sm text-on-surface-variant mt-0-5">Aviso no painel quando as chaves deste sistema completarem o intervalo. <span class="fonte-mono fs-mono-sm">0</span> desativa o aviso.</p>
+      </div>
+      <?php if ($id !== ''): ?>
+        <button type="submit" formaction="<?= Http::e(Http::url('rotation/' . rawurlencode($id))) ?>" class="btn-secondary">
+          <span class="material-symbols-outlined fs-headline-md" aria-hidden="true">event_repeat</span>
+          <span>Registrar rotação hoje</span>
+        </button>
+      <?php endif; ?>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="form-field">
+        <label for="f-rotacao-dias">Intervalo em dias</label>
+        <input id="f-rotacao-dias" type="number" min="0" max="3650" name="rotacao_dias" value="<?= (int)($rotacao['dias'] ?? 90) ?>">
+      </div>
+      <div class="form-field">
+        <label for="f-rotacao-lembrete">Avisar na rotação</label>
+        <label class="inline-flex items-center gap-2 cursor-pointer select-none h-full">
+          <input type="hidden" name="rotacao_lembrete" value="0">
+          <input id="f-rotacao-lembrete" type="checkbox" name="rotacao_lembrete" value="1" <?= !empty($rotacao['lembrete']) ? 'checked' : '' ?>>
+          <span class="fs-label-sm text-on-surface-variant">Ativar aviso</span>
+        </label>
+      </div>
+      <div class="form-field">
+        <label>&Uacute;ltima rota&ccedil;&atilde;o</label>
+        <p class="fs-body-sm text-on-surface-variant">
+          <?= (string)($rotacao['ultima'] ?? '') !== '' ? Http::e(date('d/m/Y', (int)strtotime((string)$rotacao['ultima']))) : 'Nunca registrada' ?>
+        </p>
       </div>
     </div>
   </section>

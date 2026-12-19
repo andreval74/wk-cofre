@@ -21,6 +21,8 @@ $rotulos = [
   'sistema.excluido' => 'Sistema excluído',
   'chaves.testadas' => 'Chaves testadas',
   'config.aplicada' => 'Configuração aplicada',
+  'destino.testado' => 'Destino testado',
+  'rotacao.registrada' => 'Rotação registrada',
 ];
 ?>
 <section class="flex flex-col gap-6 max-w-5xl mx-auto w-full">

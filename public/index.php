@@ -9,6 +9,7 @@ foreach ([
     'src/Http.php',
     'src/Auth.php',
     'src/Vault.php',
+    'src/Targets.php',
     'src/Systems.php',
     'src/Tester.php',
     'src/Deployer.php',
@@ -52,7 +53,7 @@ if ($base !== '' && str_starts_with($uriPath, $base)) {
 $route = trim(str_replace('\\', '/', $uriPath), '/');
 $method = strtoupper((string)($_SERVER['REQUEST_METHOD'] ?? 'GET'));
 $id = '';
-if (preg_match('#^(system|test|apply|delete)/([^/]+)$#', $route, $m)) {
+if (preg_match('#^(system|test|apply|delete|target-test|rotation)/([^/]+)$#', $route, $m)) {
     $route = $m[1];
     $id = rawurldecode($m[2]);
 }
@@ -483,14 +484,66 @@ try {
             $data = $vault->upsertSystem($data, $system);
             $vault->save($data, $master);
         }
-        $result = (new Deployer())->apply($system, $root);
-        $guard->audit('config.aplicada', 'Sistema ' . $id . ' -> ' . $result['env_local']);
-        Http::flash('Aplicado! Arquivo: ' . $result['env_local'] . ' (' . $result['vars'] . ' variáveis). Backup do anterior mantido.', 'ok');
+        $tipo = (string)($system['deploy']['type'] ?? 'local');
+        $partes = [];
+        $okAplicacao = true;
+        try {
+            if ($tipo === 'local') {
+                $result = (new Deployer())->apply($system, $root);
+                $partes[] = 'Arquivo: ' . basename($result['env_local']) . ' (' . $result['vars'] . ' variáveis)';
+            }
+            $vars = (array)($system['vars'] ?? []);
+            $alvo = Targets::apply(
+                $system,
+                Systems::envLocal($system),
+                Systems::envExample($vars),
+                $vars
+            );
+            $partes[] = $alvo['message'];
+            if (!empty($alvo['detail'])) { $partes[] = $alvo['detail']; }
+            $okAplicacao = $alvo['ok'];
+        } catch (Throwable $e) {
+            $okAplicacao = false;
+            $partes[] = $e->getMessage();
+        }
+        $system['deploy']['last_at'] = date('c');
+        $system['deploy']['last_status'] = $okAplicacao ? 'ok' : 'fail';
+        $data = $vault->upsertSystem($data, $system);
+        $vault->save($data, $master);
+        $guard->audit('config.aplicada', 'Sistema ' . $id . ' -> ' . $tipo . ' (' . ($okAplicacao ? 'ok' : 'falha') . ')');
+        $mensagem = implode(' · ', $partes);
+        Http::flash($mensagem, $okAplicacao ? 'ok' : 'err');
         if (isset($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest') {
             header('Content-Type: application/json');
-            echo json_encode(['ok' => true, 'message' => 'Aplicado! Arquivo: ' . $result['env_local'] . ' (' . $result['vars'] . ' variáveis).']);
+            echo json_encode(['ok' => $okAplicacao, 'message' => $mensagem]);
             exit;
         }
+        Http::redirect('system/' . rawurlencode($id));
+    }
+
+    if ($route === 'target-test' && $method === 'POST') {
+        Http::checkCsrf();
+        $existente = $vault->findSystem($data, $id);
+        if ($existente === null) { fail('Sistema não encontrado.'); }
+        $system = Systems::normalize($_POST, $existente);
+        $data = $vault->upsertSystem($data, $system);
+        $vault->save($data, $master);
+        $teste = Targets::test($system);
+        $guard->audit('destino.testado', 'Sistema ' . $id . ' (' . ($teste['ok'] ? 'ok' : 'falha') . ')');
+        Http::flash($teste['message'], $teste['ok'] ? 'ok' : 'err');
+        Http::redirect('system/' . rawurlencode($id));
+    }
+
+    if ($route === 'rotation' && $method === 'POST') {
+        Http::checkCsrf();
+        $existente = $vault->findSystem($data, $id);
+        if ($existente === null) { fail('Sistema não encontrado.'); }
+        $system = Systems::normalize($_POST, $existente);
+        $system['rotacao']['ultima'] = date('c');
+        $data = $vault->upsertSystem($data, $system);
+        $vault->save($data, $master);
+        $guard->audit('rotacao.registrada', 'Sistema ' . $id);
+        Http::flash('Rotação registrada hoje. O contador foi reiniciado.', 'ok');
         Http::redirect('system/' . rawurlencode($id));
     }
 
