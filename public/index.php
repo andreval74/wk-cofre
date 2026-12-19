@@ -53,7 +53,7 @@ if ($base !== '' && str_starts_with($uriPath, $base)) {
 $route = trim(str_replace('\\', '/', $uriPath), '/');
 $method = strtoupper((string)($_SERVER['REQUEST_METHOD'] ?? 'GET'));
 $id = '';
-if (preg_match('#^(system|test|apply|delete|target-test|rotation)/([^/]+)$#', $route, $m)) {
+if (preg_match('#^(system|test|apply|delete|target-test|rotation|key-transfer)/([^/]+)$#', $route, $m)) {
     $route = $m[1];
     $id = rawurldecode($m[2]);
 }
@@ -478,7 +478,77 @@ try {
         if ($system === null) {
             fail('Sistema não encontrado.');
         }
-        render('system', ['system' => $system, 'testResult' => []], $loaded);
+        $destinos = [];
+        foreach ($systems as $s) {
+            $sid = (string)($s['id'] ?? '');
+            if ($sid !== '' && $sid !== $id) {
+                $destinos[$sid] = (string)($s['name'] ?? '') !== '' ? (string)$s['name'] : $sid;
+            }
+        }
+        render('system', ['system' => $system, 'testResult' => [], 'destinos' => $destinos], $loaded);
+    }
+
+    if ($route === 'key-transfer' && $method === 'POST') {
+        Http::checkCsrf();
+        $voltar = 'system/' . rawurlencode($id);
+        $origem = $vault->findSystem($data, $id);
+        if ($origem === null) {
+            Http::flash('Sistema de origem não encontrado.', 'err');
+            Http::redirect('dashboard');
+        }
+        $nomeChave = strtoupper(trim(Http::post('key')));
+        $destinoId = trim(Http::post('dest'));
+        $modo = Http::post('mode') === 'move' ? 'move' : 'copy';
+        $sobrescrever = Http::post('overwrite') === '1';
+
+        $varsOrigem = is_array($origem['vars'] ?? null) ? $origem['vars'] : [];
+        if ($nomeChave === '' || !isset($varsOrigem[$nomeChave])) {
+            Http::flash('Chave não encontrada neste sistema.', 'err');
+            Http::redirect($voltar);
+        }
+        $meta = (array)$varsOrigem[$nomeChave];
+        if ((string)($meta['value'] ?? '') === '') {
+            Http::flash('Essa chave está sem valor. Preencha, salve e tente de novo.', 'err');
+            Http::redirect($voltar);
+        }
+        if ($destinoId === '' || $destinoId === $id) {
+            Http::flash('Escolha um sistema de destino diferente.', 'err');
+            Http::redirect($voltar);
+        }
+        $destino = $vault->findSystem($data, $destinoId);
+        if ($destino === null) {
+            Http::flash('Sistema de destino não encontrado.', 'err');
+            Http::redirect($voltar);
+        }
+        $varsDestino = is_array($destino['vars'] ?? null) ? $destino['vars'] : [];
+        if (isset($varsDestino[$nomeChave]) && !$sobrescrever) {
+            Http::flash('O destino já tem a chave ' . $nomeChave . '. Marque "substituir" para enviar de qualquer forma.', 'err');
+            Http::redirect($voltar);
+        }
+
+        $copiada = $meta;
+        // O teste é específico do serviço do destino: não herda o resultado antigo.
+        unset($copiada['status'], $copiada['checked_at']);
+        $varsDestino[$nomeChave] = $copiada;
+        ksort($varsDestino);
+        $destino['vars'] = $varsDestino;
+        $destino['env_example'] = Systems::envExample($varsDestino);
+        $destino['updated_at'] = date('c');
+        $data = $vault->upsertSystem($data, $destino);
+
+        if ($modo === 'move') {
+            unset($varsOrigem[$nomeChave]);
+            $origem['vars'] = $varsOrigem;
+            $origem['env_example'] = Systems::envExample($varsOrigem);
+            $origem['updated_at'] = date('c');
+            $data = $vault->upsertSystem($data, $origem);
+        }
+
+        $vault->save($data, $master);
+        $guard->audit('chave.transferida', $nomeChave . ': ' . $id . ' -> ' . $destinoId . ' (' . ($modo === 'move' ? 'movida' : 'copiada') . ')');
+        $nomeDestino = (string)($destino['name'] ?? '') !== '' ? (string)$destino['name'] : $destinoId;
+        Http::flash('Chave ' . $nomeChave . ' ' . ($modo === 'move' ? 'movida' : 'copiada') . ' para ' . $nomeDestino . '.', 'ok');
+        Http::redirect($voltar);
     }
 
     if ($route === 'apply' && $method === 'POST') {

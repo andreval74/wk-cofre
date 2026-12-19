@@ -93,6 +93,9 @@ function addEnvRow() {
       '<button type="button" data-action="test" class="inline-flex items-center justify-center w-9 h-9 rounded bg-surface-container-high text-on-surface-variant border border-outline-variant hover-text-primary hover-border-primary transition-colors" aria-label="Testar esta chave" title="Testar esta chave">' +
         '<span class="material-symbols-outlined fs-headline-md" aria-hidden="true">network_check</span>' +
       '</button>' +
+      '<button type="button" data-action="transfer" class="inline-flex items-center justify-center w-9 h-9 rounded bg-surface-container-high text-on-surface-variant border border-outline-variant hover-text-primary hover-border-primary transition-colors" aria-label="Enviar esta chave para outro sistema" title="Enviar para outro sistema">' +
+        '<span class="material-symbols-outlined fs-headline-md" aria-hidden="true">drive_file_move</span>' +
+      '</button>' +
       '<button type="button" data-action="delete" class="inline-flex items-center justify-center w-9 h-9 rounded bg-surface-container-high text-on-surface-variant border border-outline-variant hover-text-error hover-border-error transition-colors" aria-label="Apagar variável" title="Apagar variável">' +
         '<span class="material-symbols-outlined fs-headline-md" aria-hidden="true">delete</span>' +
       '</button>' +
@@ -103,6 +106,61 @@ function addEnvRow() {
   syncEnvEmpty();
   var nome = tr.querySelector('input[name^="var_name"]');
   if (nome) { nome.focus(); }
+}
+
+/* ---------------------------------------------------------------------------
+   Enviar chave para outro sistema
+   --------------------------------------------------------------------------- */
+function abrirTransferencia(btn) {
+  var dlg = document.getElementById('dlg-transferir');
+  if (!dlg) {
+    alert('Salve o sistema antes de enviar chaves para outro sistema.');
+    return;
+  }
+  var tr = btn.closest('tr.env-row');
+  if (!tr) { return; }
+
+  var input = tr.querySelector('input[name^="var_name"]');
+  var nome = input ? input.value.trim().toUpperCase() : '';
+  if (nome === '') {
+    alert('Dê um nome à chave e salve o sistema antes de enviar.');
+    return;
+  }
+  if (tr.getAttribute('data-new') === '1') {
+    alert('Salve esta chave no cofre antes de enviar para outro sistema.');
+    return;
+  }
+
+  var dest = dlg.querySelector('select[name="dest"]');
+  if (!dest || dest.options.length <= 1) {
+    alert('Não há outro sistema cadastrado para receber a chave.');
+    return;
+  }
+
+  dlg.querySelector('input[name="key"]').value = nome;
+  var rotulo = dlg.querySelector('#transf-key-nome');
+  if (rotulo) { rotulo.textContent = nome; }
+  dest.selectedIndex = 0;
+  var copiar = dlg.querySelector('input[name="mode"][value="copy"]');
+  if (copiar) { copiar.checked = true; }
+  var sobrescrever = dlg.querySelector('input[name="overwrite"]');
+  if (sobrescrever) { sobrescrever.checked = false; }
+
+  if (typeof dlg.showModal === 'function') {
+    dlg.showModal();
+  } else {
+    dlg.setAttribute('open', '');
+  }
+}
+
+function fecharTransferencia() {
+  var dlg = document.getElementById('dlg-transferir');
+  if (!dlg) { return; }
+  if (typeof dlg.close === 'function') {
+    dlg.close();
+  } else {
+    dlg.removeAttribute('open');
+  }
 }
 
 /* Remove uma linha de variável (confirmação digitada, estilo GitHub) */
@@ -269,6 +327,11 @@ function bindEnvRow(tr) {
     testar.addEventListener('click', function () { testarChave(testar); });
   }
 
+  var enviar = tr.querySelector('[data-action="transfer"]');
+  if (enviar) {
+    enviar.addEventListener('click', function () { abrirTransferencia(enviar); });
+  }
+
   var apagar = tr.querySelector('[data-action="delete"]');
   if (apagar) {
     apagar.addEventListener('click', function () { removeEnvRow(apagar); });
@@ -335,5 +398,12 @@ document.addEventListener('DOMContentLoaded', function () {
   var tbody = envRowsTbody();
   if (tbody) {
     tbody.querySelectorAll('tr.env-row').forEach(bindEnvRow);
+  }
+
+  var dlg = document.getElementById('dlg-transferir');
+  if (dlg) {
+    dlg.addEventListener('click', function (e) {
+      if (e.target === dlg) { fecharTransferencia(); }
+    });
   }
 });

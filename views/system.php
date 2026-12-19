@@ -7,6 +7,7 @@ $title = 'Editar sistema';
 $id = (string)($system['id'] ?? '');
 $vars = is_array($system['vars'] ?? null) ? $system['vars'] : [];
 $servicos = Systems::services();
+$destinos = $destinos ?? [];
 $statusSistema = Systems::status($system);
 $contagem = Systems::statusCount($system);
 $deploy = is_array($system['deploy'] ?? null) ? $system['deploy'] : [];
@@ -284,6 +285,11 @@ $acaoHeader = '
                 <button type="button" class="inline-flex items-center justify-center w-9 h-9 rounded bg-surface-container-high text-on-surface-variant border border-outline-variant hover-text-primary hover-border-primary transition-colors" data-action="test" aria-label="Testar esta chave" title="Testar esta chave">
                   <span class="material-symbols-outlined fs-headline-md" aria-hidden="true">network_check</span>
                 </button>
+                <?php if ($id !== ''): ?>
+                <button type="button" class="inline-flex items-center justify-center w-9 h-9 rounded bg-surface-container-high text-on-surface-variant border border-outline-variant hover-text-primary hover-border-primary transition-colors" data-action="transfer" aria-label="Enviar esta chave para outro sistema" title="Enviar para outro sistema">
+                  <span class="material-symbols-outlined fs-headline-md" aria-hidden="true">drive_file_move</span>
+                </button>
+                <?php endif; ?>
                 <button type="button" class="inline-flex items-center justify-center w-9 h-9 rounded bg-surface-container-high text-on-surface-variant border border-outline-variant hover-text-error hover-border-error transition-colors" data-action="delete" aria-label="Apagar vari&aacute;vel" title="Apagar vari&aacute;vel">
                   <span class="material-symbols-outlined fs-headline-md" aria-hidden="true">delete</span>
                 </button>
@@ -320,6 +326,71 @@ $acaoHeader = '
     </div>
   </section>
 </form>
+
+<?php if ($id !== ''): ?>
+<dialog id="dlg-transferir" class="wk-dialog" aria-labelledby="dlg-transf-titulo">
+  <form method="post" action="<?= Http::e(Http::url('key-transfer/' . rawurlencode($id))) ?>">
+    <input type="hidden" name="csrf" value="<?= Http::e(Http::csrfToken()) ?>">
+    <input type="hidden" name="key" value="">
+
+    <div class="wk-dialog-head">
+      <div>
+        <h2 id="dlg-transf-titulo" class="fonte-headline fs-headline-md text-on-surface">Enviar chave</h2>
+        <p class="fs-body-sm text-on-surface-variant mt-0-5">
+          <span class="fonte-mono text-primary" id="transf-key-nome">&mdash;</span>
+        </p>
+      </div>
+      <button type="button" class="inline-flex items-center justify-center w-9 h-9 rounded text-on-surface-variant hover-text-primary transition-colors" onclick="fecharTransferencia()" aria-label="Fechar">
+        <span class="material-symbols-outlined fs-headline-md" aria-hidden="true">close</span>
+      </button>
+    </div>
+
+    <div class="wk-dialog-body">
+      <div class="form-field">
+        <label for="transf-dest">Sistema de destino</label>
+        <select id="transf-dest" name="dest" required>
+          <option value="">Escolha o sistema&hellip;</option>
+          <?php foreach ($destinos as $destId => $destNome): ?>
+            <option value="<?= Http::e((string)$destId) ?>"><?= Http::e((string)$destNome) ?> (<?= Http::e((string)$destId) ?>)</option>
+          <?php endforeach; ?>
+        </select>
+        <?php if ($destinos === []): ?>
+          <span class="fs-body-sm text-error">N&atilde;o h&aacute; outro sistema cadastrado para receber a chave.</span>
+        <?php endif; ?>
+      </div>
+
+      <fieldset class="wk-dialog-group">
+        <legend class="fs-label-sm text-on-surface-variant">O que fazer com a chave aqui?</legend>
+        <label class="inline-flex items-center gap-2 cursor-pointer">
+          <input type="radio" name="mode" value="copy" checked>
+          <span class="fs-body-sm">Copiar &mdash; mant&eacute;m neste sistema</span>
+        </label>
+        <label class="inline-flex items-center gap-2 cursor-pointer">
+          <input type="radio" name="mode" value="move">
+          <span class="fs-body-sm">Mover &mdash; remove deste sistema</span>
+        </label>
+      </fieldset>
+
+      <label class="inline-flex items-center gap-2 cursor-pointer">
+        <input type="checkbox" name="overwrite" value="1">
+        <span class="fs-body-sm text-on-surface-variant">Substituir se o destino j&aacute; tiver essa chave</span>
+      </label>
+
+      <p class="fs-body-sm text-on-surface-variant">
+        O valor vai direto do cofre para o destino, sem aparecer na tela. Depois de enviar, teste a chave no sistema de destino.
+      </p>
+    </div>
+
+    <div class="wk-dialog-foot">
+      <button type="button" class="btn-secondary" onclick="fecharTransferencia()">Cancelar</button>
+      <button type="submit" class="btn-primary" <?= $destinos === [] ? 'disabled' : '' ?>>
+        <span class="material-symbols-outlined fs-headline-md" aria-hidden="true">send</span>
+        <span>Enviar</span>
+      </button>
+    </div>
+  </form>
+</dialog>
+<?php endif; ?>
 
 <script>
   window.WK_SYS_ID   = <?= json_encode($id, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
