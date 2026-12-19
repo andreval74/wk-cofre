@@ -237,7 +237,7 @@ $acaoHeader = '
             <th scope="col" style="min-width:160px">Servi&ccedil;o</th>
             <th scope="col" style="min-width:220px">Valor secreto</th>
             <th scope="col" style="min-width:100px">Ativo</th>
-            <th scope="col" style="width:110px;text-align:right">A&ccedil;&otilde;es</th>
+            <th scope="col" style="width:180px;text-align:right">A&ccedil;&otilde;es</th>
           </tr>
         </thead>
         <tbody id="env-rows">
@@ -259,11 +259,12 @@ $acaoHeader = '
               <input type="text" name="var_name[<?= $i ?>]" value="<?= Http::e((string)$name) ?>" class="fonte-mono fs-mono-md" autocapitalize="none" autocorrect="off" spellcheck="false" required>
             </td>
             <td>
-              <select name="var_service[<?= $i ?>]">
+              <select name="var_service[<?= $i ?>]" data-service-select>
                 <?php foreach ($servicos as $key => $label): ?>
                   <option value="<?= Http::e((string)$key) ?>" <?= $servicoAtual === $key ? 'selected' : '' ?>><?= Http::e((string)$label) ?></option>
                 <?php endforeach; ?>
               </select>
+              <input type="text" name="var_service_label[<?= $i ?>]" value="<?= Http::e($servicoAtual === 'custom' ? (string)($meta['label'] ?? '') : '') ?>" placeholder="Digite o nome do servi&ccedil;o" class="fonte-mono fs-mono-sm mt-1" data-service-label <?= $servicoAtual === 'custom' ? '' : 'hidden' ?>>
             </td>
             <td>
               <div class="relative flex items-center">
@@ -286,6 +287,9 @@ $acaoHeader = '
                   <span class="material-symbols-outlined fs-headline-md" aria-hidden="true">network_check</span>
                 </button>
                 <?php if ($id !== ''): ?>
+                <button type="button" class="inline-flex items-center justify-center w-9 h-9 rounded bg-surface-container-high text-on-surface-variant border border-outline-variant hover-text-primary hover-border-primary transition-colors" data-action="copy" aria-label="Copiar valor da chave" title="Copiar valor">
+                  <span class="material-symbols-outlined fs-headline-md" aria-hidden="true">content_copy</span>
+                </button>
                 <button type="button" class="inline-flex items-center justify-center w-9 h-9 rounded bg-surface-container-high text-on-surface-variant border border-outline-variant hover-text-primary hover-border-primary transition-colors" data-action="transfer" aria-label="Enviar esta chave para outro sistema" title="Enviar para outro sistema">
                   <span class="material-symbols-outlined fs-headline-md" aria-hidden="true">drive_file_move</span>
                 </button>
@@ -326,6 +330,8 @@ $acaoHeader = '
     </div>
   </section>
 </form>
+
+<div id="wk-toast" class="wk-toast" role="status" aria-live="polite" hidden></div>
 
 <?php if ($id !== ''): ?>
 <dialog id="dlg-transferir" class="wk-dialog" aria-labelledby="dlg-transf-titulo">
@@ -395,6 +401,8 @@ $acaoHeader = '
 <script>
   window.WK_SYS_ID   = <?= json_encode($id, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
   window.WK_TEST_URL = <?= json_encode(Http::url('test/'), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+  window.WK_VALUE_URL = <?= json_encode(Http::url('key-value/'), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+  window.WK_CSRF      = <?= json_encode(Http::csrfToken(), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
   window.WK_SERVICOS = <?= json_encode($servicos, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
 </script>
 <?php $content = ob_get_clean(); include __DIR__ . '/layout.php';

@@ -3,6 +3,27 @@ declare(strict_types=1);
 
 final class Tester
 {
+    private const TESTAVEIS = [
+        'groq',
+        'openai',
+        'gemini',
+        'anthropic',
+        'openrouter',
+        'xai',
+        'cloudflare',
+        'stripe',
+        'mercadopago',
+        'hunter',
+    ];
+
+    /** Diz se existe teste automático para o serviço. */
+    public static function supports(string $service): bool
+    {
+        return in_array($service, self::TESTAVEIS, true)
+            || str_starts_with($service, 'http://')
+            || str_starts_with($service, 'https://');
+    }
+
     public static function test(string $service, string $apiKey): array
     {
         $apiKey = trim($apiKey);
@@ -54,6 +75,36 @@ final class Tester
                 'https://api.anthropic.com/v1/models',
                 'GET',
                 ['x-api-key: ' . $apiKey, 'anthropic-version: 2023-06-01', 'Accept: application/json'],
+            ],
+            'openrouter' => [
+                'https://openrouter.ai/api/v1/key',
+                'GET',
+                ['Authorization: Bearer ' . $apiKey, 'Accept: application/json'],
+            ],
+            'xai' => [
+                'https://api.x.ai/v1/models',
+                'GET',
+                ['Authorization: Bearer ' . $apiKey, 'Accept: application/json'],
+            ],
+            'cloudflare' => [
+                'https://api.cloudflare.com/client/v4/user/tokens/verify',
+                'GET',
+                ['Authorization: Bearer ' . $apiKey, 'Accept: application/json'],
+            ],
+            'stripe' => [
+                'https://api.stripe.com/v1/balance',
+                'GET',
+                ['Authorization: Bearer ' . $apiKey, 'Accept: application/json'],
+            ],
+            'mercadopago' => [
+                'https://api.mercadopago.com/users/me',
+                'GET',
+                ['Authorization: Bearer ' . $apiKey, 'Accept: application/json'],
+            ],
+            'hunter' => [
+                'https://api.hunter.io/v2/account?api_key=' . rawurlencode($apiKey),
+                'GET',
+                ['Accept: application/json'],
             ],
             default => self::genericRequest($service, $apiKey),
         };

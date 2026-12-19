@@ -53,7 +53,7 @@ if ($base !== '' && str_starts_with($uriPath, $base)) {
 $route = trim(str_replace('\\', '/', $uriPath), '/');
 $method = strtoupper((string)($_SERVER['REQUEST_METHOD'] ?? 'GET'));
 $id = '';
-if (preg_match('#^(system|test|apply|delete|target-test|rotation|key-transfer)/([^/]+)$#', $route, $m)) {
+if (preg_match('#^(system|test|apply|delete|target-test|rotation|key-transfer|key-value)/([^/]+)$#', $route, $m)) {
     $route = $m[1];
     $id = rawurldecode($m[2]);
 }
@@ -551,6 +551,32 @@ try {
         Http::redirect($voltar);
     }
 
+    if ($route === 'key-value' && $method === 'POST') {
+        Http::checkCsrf();
+        $limite = $guard->check('key-value', 60, 300);
+        if ($limite['blocked']) {
+            Http::json(['ok' => false, 'message' => 'Muitas cópias em pouco tempo. Tente em ' . $limite['retry'] . 's.'], 429);
+        }
+        $system = $vault->findSystem($data, $id);
+        if ($system === null) {
+            Http::json(['ok' => false, 'message' => 'Sistema não encontrado.'], 404);
+        }
+        $nomeChave = strtoupper(trim(Http::post('key')));
+        $vars = is_array($system['vars'] ?? null) ? $system['vars'] : [];
+        if ($nomeChave === '' || !isset($vars[$nomeChave])) {
+            Http::json(['ok' => false, 'message' => 'Chave não encontrada neste sistema.'], 404);
+        }
+        $valor = (string)($vars[$nomeChave]['value'] ?? '');
+        if ($valor === '') {
+            Http::json(['ok' => false, 'message' => 'Essa chave está vazia. Preencha e salve antes de copiar.'], 409);
+        }
+        $guard->reset('key-value');
+        $guard->audit('chave.copiada', $nomeChave . ' (' . $id . ')');
+        header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+        header('Pragma: no-cache');
+        Http::json(['ok' => true, 'name' => $nomeChave, 'value' => $valor]);
+    }
+
     if ($route === 'apply' && $method === 'POST') {
         Http::checkCsrf();
         $system = $vault->findSystem($data, $id);
@@ -672,6 +698,32 @@ try {
                 continue;
             }
 
+            $rotulo = (string)($meta['label'] ?? '') !== '' ? (string)$meta['label'] : Systems::serviceLabel($service);
+            if (!Systems::looksLikeSecret($nome)) {
+                $resultados[$nome] = [
+                    'ok' => true,
+                    'status' => 'skip',
+                    'message' => 'Identificador de configuração, não é chave de API.',
+                ];
+                $linhas[] = $rotulo . ': identificador de configuração (não é chave).';
+                $system['vars'][$nome]['status'] = 'skip';
+                $system['vars'][$nome]['checked_at'] = date('c');
+                $alterou = true;
+                continue;
+            }
+            if (!Tester::supports($service)) {
+                $resultados[$nome] = [
+                    'ok' => true,
+                    'status' => 'skip',
+                    'message' => 'Serviço sem teste automático. Confira a chave no painel do fornecedor.',
+                ];
+                $linhas[] = $rotulo . ' (' . Http::mask($valor) . '): sem teste automático.';
+                $system['vars'][$nome]['status'] = 'skip';
+                $system['vars'][$nome]['checked_at'] = date('c');
+                $alterou = true;
+                continue;
+            }
+
             $result = Tester::test($service, $valor);
             $testouAlgum = true;
             $todosOk = $todosOk && $result['ok'];
@@ -682,7 +734,7 @@ try {
                 'status' => $status,
                 'message' => $result['message'],
             ];
-            $linhas[] = Systems::serviceLabel($service) . ' (' . Http::mask($valor) . '): ' . $result['message'];
+            $linhas[] = $rotulo . ' (' . Http::mask($valor) . '): ' . $result['message'];
 
             // Persiste o resultado no cofre
             $system['vars'][$nome]['status'] = $status;

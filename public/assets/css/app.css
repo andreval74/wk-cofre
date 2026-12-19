@@ -394,6 +394,7 @@ tbody tr:last-child td{border-bottom:none}
 .status-dot[data-status="fail"]{background:#f0605d;box-shadow:0 0 0 3px rgba(240,96,93,.18)}
 .status-dot[data-status="empty"]{background:#f5b83d;box-shadow:0 0 0 3px rgba(245,184,61,.18)}
 .status-dot[data-status="loading"]{background:var(--wk-primary);animation:wk-pulse 1s ease-in-out infinite}
+.status-dot[data-status="skip"]{background:#5aa9e6;box-shadow:0 0 0 3px rgba(90,169,230,.18)}
 @keyframes wk-pulse{0%,100%{opacity:1}50%{opacity:.35}}
 
 .filter-chip{
@@ -653,6 +654,17 @@ dialog.wk-dialog[open]{display:block}
   border:0;padding:0;margin:0;
 }
 .wk-dialog-group legend{padding:0 0 6px;font-weight:600}
+.wk-toast{
+  position:fixed;left:50%;bottom:24px;transform:translateX(-50%);
+  z-index:90;max-width:calc(100vw - 32px);
+  padding:12px 18px;
+  border:1px solid var(--wk-primary);
+  border-radius:var(--wk-radius-md);
+  background:var(--wk-surface-container-high);
+  color:var(--wk-on-surface);
+  font-size:var(--wk-fs-body-sm);
+  box-shadow:0 12px 32px rgba(0,0,0,.45);
+}
 @media(max-width:480px){
   .wk-dialog-foot{flex-direction:column-reverse}
   .wk-dialog-foot .btn-primary,.wk-dialog-foot .btn-secondary{width:100%;justify-content:center}

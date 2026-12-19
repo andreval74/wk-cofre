@@ -23,6 +23,7 @@ $rotulos = [
   'config.aplicada' => 'Configuração aplicada',
   'destino.testado' => 'Destino testado',
   'chave.transferida' => 'Chave transferida',
+  'chave.copiada' => 'Chave copiada',
   'rotacao.registrada' => 'Rotação registrada',
 ];
 ?>

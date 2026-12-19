@@ -8,12 +8,69 @@ final class Systems
         'openai' => 'OpenAI (IA)',
         'gemini' => 'Gemini (IA)',
         'anthropic' => 'Anthropic (IA)',
-        'smtp' => 'E-mail SMTP',
+        'openrouter' => 'OpenRouter (IA)',
+        'xai' => 'xAI / Grok (IA)',
+        'cloudflare' => 'Cloudflare',
+        'tavily' => 'Tavily (busca)',
+        'bscscan' => 'BscScan',
+        'hunter' => 'Hunter (e-mail)',
+        'apollo' => 'Apollo (prospecção)',
+        'youtube' => 'YouTube Data API',
+        'pagespeed' => 'PageSpeed Insights',
         'stripe' => 'Stripe (pagamentos)',
         'mercadopago' => 'Mercado Pago',
         'google' => 'Google (OAuth/API)',
-        'custom' => 'Outro serviço',
+        'smtp' => 'E-mail SMTP',
+        'custom' => 'Outro (digitar)',
     ];
+
+    /**
+     * Diz se o nome parece um segredo de API (KEY/TOKEN/SECRET/PASSWORD).
+     * Campos como PROJECT_ID, CLIENT_ID, EMAIL e MODEL são configuração,
+     * não dá para testar como se fossem chave.
+     */
+    public static function looksLikeSecret(string $name): bool
+    {
+        $name = strtoupper(trim($name));
+        if ($name === '') {
+            return false;
+        }
+        if (in_array($name, ['KEY', 'TOKEN', 'SECRET', 'PASSWORD', 'API_KEY'], true)) {
+            return true;
+        }
+        return (bool)preg_match('/(^|_)(KEY|TOKEN|SECRET|PASSWORD)$/', $name);
+    }
+
+    /** Descobre o serviço conhecido a partir do nome digitado pelo usuário. */
+    public static function serviceFromLabel(string $label): ?string
+    {
+        $alvo = strtolower(trim($label));
+        if ($alvo === '') {
+            return null;
+        }
+        foreach (self::DEFAULT_SERVICES as $key => $nome) {
+            if ($key === 'custom') {
+                continue;
+            }
+            if ($alvo === strtolower($nome)) {
+                return $key;
+            }
+            $curto = strtolower(trim(explode('(', $nome)[0]));
+            if ($curto !== '' && $alvo === $curto) {
+                return $key;
+            }
+            if ($alvo === strtolower($key)) {
+                return $key;
+            }
+        }
+        $aliases = [
+            'grok' => 'xai',
+            'google gemini' => 'gemini',
+            'google ai' => 'gemini',
+            'bing' => null,
+        ];
+        return $aliases[$alvo] ?? null;
+    }
 
     public static function services(): array
     {
@@ -180,6 +237,7 @@ final class Systems
 
         $names = (array)($_POST['var_name'] ?? []);
         $services = (array)($_POST['var_service'] ?? []);
+        $serviceLabels = (array)($_POST['var_service_label'] ?? []);
         $values = (array)($_POST['var_value'] ?? []);
         $actives = (array)($_POST['var_active'] ?? []);
         $delete = (array)($_POST['var_delete'] ?? []);
@@ -195,7 +253,22 @@ final class Systems
                 unset($vars[$name]);
                 continue;
             }
-            $service = (string)($services[$k] ?? 'custom');
+            $serviceRaw = (string)($services[$k] ?? 'custom');
+            $labelRaw = trim(strip_tags((string)($serviceLabels[$k] ?? '')));
+            $labelRaw = preg_replace('/\s+/', ' ', $labelRaw) ?? '';
+            if (mb_strlen($labelRaw) > 40) {
+                $labelRaw = mb_substr($labelRaw, 0, 40);
+            }
+            // Nome digitado que corresponde a um serviço conhecido vira o serviço
+            // de verdade, para o teste automático funcionar.
+            $porNome = ($serviceRaw === 'custom' && $labelRaw !== '') ? self::serviceFromLabel($labelRaw) : null;
+            if ($porNome !== null) {
+                $serviceRaw = $porNome;
+            }
+            $service = array_key_exists($serviceRaw, self::DEFAULT_SERVICES) ? $serviceRaw : 'custom';
+            $label = ($service === 'custom' && $labelRaw !== '')
+                ? $labelRaw
+                : self::serviceLabel($service);
             $rawValue = (string)($values[$k] ?? '');
             $activeRaw = $actives[$k] ?? '0';
             $isActive = !empty($activeRaw) && (string)$activeRaw !== '0';
@@ -206,9 +279,9 @@ final class Systems
                 $rawValue = $valorAnterior;
             }
             $vars[$name] = [
-                'service' => array_key_exists($service, self::DEFAULT_SERVICES) ? $service : 'custom',
+                'service' => $service,
                 'value' => $rawValue,
-                'label' => self::serviceLabel($service),
+                'label' => $label,
                 'active' => $isActive,
             ];
             // Mantém o resultado do último teste, desde que o valor não tenha mudado.

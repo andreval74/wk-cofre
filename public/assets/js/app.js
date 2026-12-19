@@ -77,7 +77,8 @@ function addEnvRow() {
   tr.innerHTML =
     '<td><span class="status-dot" data-status="" title="Nova chave (salve antes de testar)"></span></td>' +
     '<td><input type="text" name="var_name[' + idx + ']" placeholder="GROQ_API_KEY" class="fonte-mono fs-mono-md" autocapitalize="none" autocorrect="off" spellcheck="false"></td>' +
-    '<td><select name="var_service[' + idx + ']">' + options + '</select></td>' +
+    '<td><select name="var_service[' + idx + ']" data-service-select>' + options + '</select>' +
+      '<input type="text" name="var_service_label[' + idx + ']" placeholder="Digite o nome do serviço" class="fonte-mono fs-mono-sm mt-1" data-service-label hidden></td>' +
     '<td><div class="relative flex items-center">' +
       '<input type="password" name="var_value[' + idx + ']" placeholder="cole a chave aqui" autocomplete="new-password" class="fonte-mono fs-mono-md" style="padding-right:38px">' +
       '<button type="button" class="absolute right-2-5 password-toggle" aria-label="Mostrar ou ocultar valor">' +
@@ -93,6 +94,9 @@ function addEnvRow() {
       '<button type="button" data-action="test" class="inline-flex items-center justify-center w-9 h-9 rounded bg-surface-container-high text-on-surface-variant border border-outline-variant hover-text-primary hover-border-primary transition-colors" aria-label="Testar esta chave" title="Testar esta chave">' +
         '<span class="material-symbols-outlined fs-headline-md" aria-hidden="true">network_check</span>' +
       '</button>' +
+      '<button type="button" data-action="copy" class="inline-flex items-center justify-center w-9 h-9 rounded bg-surface-container-high text-on-surface-variant border border-outline-variant hover-text-primary hover-border-primary transition-colors" aria-label="Copiar valor da chave" title="Copiar valor">' +
+        '<span class="material-symbols-outlined fs-headline-md" aria-hidden="true">content_copy</span>' +
+      '</button>' +
       '<button type="button" data-action="transfer" class="inline-flex items-center justify-center w-9 h-9 rounded bg-surface-container-high text-on-surface-variant border border-outline-variant hover-text-primary hover-border-primary transition-colors" aria-label="Enviar esta chave para outro sistema" title="Enviar para outro sistema">' +
         '<span class="material-symbols-outlined fs-headline-md" aria-hidden="true">drive_file_move</span>' +
       '</button>' +
@@ -106,6 +110,105 @@ function addEnvRow() {
   syncEnvEmpty();
   var nome = tr.querySelector('input[name^="var_name"]');
   if (nome) { nome.focus(); }
+}
+
+/* ---------------------------------------------------------------------------
+   Serviço "Outro": campo livre para digitar o nome
+   --------------------------------------------------------------------------- */
+function syncServiceLabel(select, focar) {
+  var tr = select.closest('tr.env-row');
+  var input = tr ? tr.querySelector('[data-service-label]') : null;
+  if (!input) { return; }
+  var custom = select.value === 'custom';
+  input.hidden = !custom;
+  if (custom && focar && input.value.trim() === '') {
+    input.focus();
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Copiar o valor secreto (sem colocar a chave no HTML da página)
+   --------------------------------------------------------------------------- */
+function mostrarToast(msg) {
+  var el = document.getElementById('wk-toast');
+  if (!el) { return; }
+  el.textContent = msg;
+  el.hidden = false;
+  clearTimeout(window.__wkToastTimer);
+  window.__wkToastTimer = setTimeout(function () { el.hidden = true; }, 5000);
+}
+
+/* Cópia de emergência para navegador sem permissão de clipboard */
+function copiarComTextarea(texto) {
+  var ta = document.createElement('textarea');
+  ta.value = texto;
+  ta.setAttribute('readonly', '');
+  ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+  document.body.appendChild(ta);
+  ta.select();
+  ta.setSelectionRange(0, texto.length);
+  var ok = false;
+  try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+  ta.remove();
+  return ok;
+}
+
+async function copiarChave(btn) {
+  var id = window.WK_SYS_ID || '';
+  var tr = btn.closest('tr.env-row');
+  var nome = tr ? (tr.getAttribute('data-var') || '') : '';
+
+  if (!id) { alert('Salve o sistema antes de copiar.'); return; }
+  if (!nome || tr.getAttribute('data-new') === '1') {
+    alert('Salve a chave no cofre antes de copiar.');
+    return;
+  }
+
+  btn.disabled = true;
+  try {
+    var corpo = new URLSearchParams();
+    corpo.set('csrf', window.WK_CSRF || '');
+    corpo.set('key', nome);
+
+    var resp = await fetch((window.WK_VALUE_URL || '/key-value/') + encodeURIComponent(id), {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
+        'Accept': 'application/json'
+      },
+      credentials: 'same-origin',
+      cache: 'no-store',
+      body: corpo.toString()
+    });
+    var data = await resp.json();
+
+    if (!data.ok) {
+      alert(data.message || 'Não foi possível copiar a chave.');
+      return;
+    }
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      try {
+        await navigator.clipboard.writeText(data.value);
+        mostrarToast('Chave ' + nome + ' copiada. Cole onde precisar.');
+        return;
+      } catch (e) {
+        // tenta o método antigo abaixo
+      }
+    }
+
+    if (copiarComTextarea(data.value)) {
+      mostrarToast('Chave ' + nome + ' copiada. Cole onde precisar.');
+      return;
+    }
+
+    // Último recurso: o navegador não liberou a área de transferência.
+    window.prompt('Copie com Ctrl+C e feche esta janela:', data.value);
+  } catch (e) {
+    alert('Não foi possível copiar: ' + e.message);
+  } finally {
+    btn.disabled = false;
+  }
 }
 
 /* ---------------------------------------------------------------------------
@@ -297,7 +400,7 @@ async function testarTodas(btn) {
     atualizarStatusSistema(data.status);
 
     if (!data.tested) {
-      alert('Nenhuma chave com valor para testar neste sistema.');
+      alert('Nenhuma chave pôde ser testada automaticamente (vazia ou serviço sem teste).');
     }
   } catch (e) {
     pintarDots('');
@@ -327,9 +430,20 @@ function bindEnvRow(tr) {
     testar.addEventListener('click', function () { testarChave(testar); });
   }
 
+  var copiar = tr.querySelector('[data-action="copy"]');
+  if (copiar) {
+    copiar.addEventListener('click', function () { copiarChave(copiar); });
+  }
+
   var enviar = tr.querySelector('[data-action="transfer"]');
   if (enviar) {
     enviar.addEventListener('click', function () { abrirTransferencia(enviar); });
+  }
+
+  var servico = tr.querySelector('[data-service-select]');
+  if (servico) {
+    servico.addEventListener('change', function () { syncServiceLabel(servico, true); });
+    syncServiceLabel(servico, false);
   }
 
   var apagar = tr.querySelector('[data-action="delete"]');
