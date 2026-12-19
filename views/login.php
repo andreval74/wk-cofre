@@ -8,7 +8,7 @@ $title = 'Entrar';
 
   <div class="login-stack w-full max-w-md flex flex-col gap-5">
 
-    <div class="login-logo">
+    <a href="<?= Http::e(Http::url('')) ?>" class="login-logo" aria-label="wk-cofre — p&aacute;gina inicial">
       <span class="logo-icon">
         <img src="<?= Http::e(Http::asset('assets/img/logo-wk.webp')) ?>" alt="WK Cofre">
       </span>
@@ -16,7 +16,7 @@ $title = 'Entrar';
         <span class="brand-name">wk-cofre</span>
         <span class="brand-sub">Cofre central</span>
       </span>
-    </div>
+    </a>
 
     <article class="card-action flex flex-col gap-4">
 
