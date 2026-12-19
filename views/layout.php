@@ -66,11 +66,9 @@ $iconeCor  = $iconeAviso === 'ok' ? 'text-primary' : ($iconeAviso === 'err' ? 't
     <?php endif; ?>
 
     <?= $content ?>
-
-    <footer class="page-footer">
-      <span>Cofre local · ©2026 · WebKeeper</span>
-    </footer>
   </main>
+
+  <?php include __DIR__ . '/partials/footer.php'; ?>
 
 </div>
 <?php endif; ?>

@@ -472,8 +472,7 @@ tbody tr:last-child td{border-bottom:none}
   color:var(--wk-on-surface);
 }
 
-/* --- 4.10 Layout principal --- */
-.main-content{
+/* --- 4.10 Layout principal --- */.main-content{
   flex:1;
   width:100%;
   max-width:1280px;
@@ -483,14 +482,6 @@ tbody tr:last-child td{border-bottom:none}
   flex-direction:column;
   gap:20px;
 }
-.page-footer{
-  border-top:1px solid var(--wk-outline-variant);
-  padding:16px 24px;
-  text-align:center;
-  font-size:var(--wk-fs-body-sm);
-  color:var(--wk-on-surface-variant);
-}
-
 /* --- 4.12 Landing page (index.html) --- */
 .lp-section{padding:56px 0}
 .lp-section--alt{
@@ -574,6 +565,23 @@ tbody tr:last-child td{border-bottom:none}
   color:var(--wk-primary);
 }
 .lp-icon-box--secondary{color:var(--wk-secondary)}
+
+/* --- 4.13 Rodapé padrão (todas as páginas) --- */
+.site-footer{
+  border-top:1px solid var(--wk-outline-variant);
+  background:var(--wk-surface-container-lowest);
+  margin-top:auto;
+}
+.site-footer-inner{
+  max-width:1280px;
+  margin:0 auto;
+  padding:24px;
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+}
 
 /* --- 4.11 Card de login --- */.login-card{
   background:var(--wk-surface-container);

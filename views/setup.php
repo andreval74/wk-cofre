@@ -99,9 +99,7 @@ $title = 'Primeira vez';
     </div>
   </main>
 
-  <footer class="border-t border-outline-variant px-4 py-4 text-center">
-    <span class="fs-body-sm text-on-surface-variant">Cofre local &middot; &copy;2026 &middot; WebKeeper</span>
-  </footer>
+  <?php include __DIR__ . '/partials/footer.php'; ?>
 </section>
 
 <?php $content = ob_get_clean(); include __DIR__ . '/layout.php';
