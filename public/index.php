@@ -295,7 +295,7 @@ try {
             $guard->audit('2fa.ativado', 'Verificação em duas etapas ativada');
             render('security', [
                 'modo' => 'confirmar',
-                'secret' => $secret,
+                'secret' => Totp::normalizeSecret($secret),
                 'uri' => Totp::provisioningUri($secret, 'admin@wk-cofre'),
                 'codes' => $codes,
                 'errors' => [],
@@ -328,7 +328,7 @@ try {
                 }
                 render('security', [
                     'modo' => 'confirmar',
-                    'secret' => (string)($totpCfg['secret'] ?? ''),
+                    'secret' => Totp::normalizeSecret((string)($totpCfg['secret'] ?? '')),
                     'uri' => Totp::provisioningUri((string)($totpCfg['secret'] ?? ''), 'admin@wk-cofre'),
                     'codes' => [],
                     'errors' => $erros,

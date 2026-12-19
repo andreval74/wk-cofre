@@ -10,9 +10,22 @@ final class Totp
     private const PERIOD = 30;
     private const WINDOW = 1; // aceita 30s antes/depois (relógio diferente)
 
+    private const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+
+    /** Base32 RFC 4648 (A-Z2-7), exigido por Google Authenticator/Authy. */
     public static function randomSecret(int $bytes = 20): string
     {
-        return strtoupper(rtrim(strtr(base64_encode(random_bytes($bytes)), '+/', '-_'), '='));
+        $bits = '';
+        foreach (str_split(random_bytes($bytes)) as $byte) {
+            $bits .= str_pad(decbin(ord($byte)), 8, '0', STR_PAD_LEFT);
+        }
+        $secret = '';
+        foreach (str_split($bits, 5) as $group) {
+            if (strlen($group) === 5) {
+                $secret .= self::ALPHABET[bindec($group)];
+            }
+        }
+        return $secret;
     }
 
     public static function normalizeSecret(string $secret): string
