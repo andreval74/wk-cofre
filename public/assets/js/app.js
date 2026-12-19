@@ -30,6 +30,25 @@ function nextEnvIndex(tbody) {
   return maior + 1;
 }
 
+/* Mostra a mensagem de "nenhuma chave" quando a tabela está vazia */
+function syncEnvEmpty() {
+  var tbody = envRowsTbody();
+  if (!tbody) { return; }
+  var vazio = tbody.querySelector('tr.env-empty');
+  var temLinha = tbody.querySelector('tr.env-row');
+  if (temLinha) {
+    if (vazio) { vazio.remove(); }
+    return;
+  }
+  if (vazio) { return; }
+  var tr = document.createElement('tr');
+  tr.className = 'env-empty';
+  tr.innerHTML = '<td colspan="6" class="fs-body-sm text-on-surface-variant" style="text-align:center;padding:20px">' +
+    'Nenhuma chave cadastrada ainda. Use <strong class="text-primary">Adicionar outra chave</strong> para come&ccedil;ar.' +
+    '</td>';
+  tbody.appendChild(tr);
+}
+
 function syncActiveLabel(checkbox) {
   var span = checkbox.parentElement.querySelector('span');
   if (!span) { return; }
@@ -81,6 +100,7 @@ function addEnvRow() {
 
   tbody.appendChild(tr);
   bindEnvRow(tr);
+  syncEnvEmpty();
   var nome = tr.querySelector('input[name^="var_name"]');
   if (nome) { nome.focus(); }
 }
@@ -89,21 +109,20 @@ function addEnvRow() {
 function removeEnvRow(btn) {
   var tr = btn.closest('tr.env-row');
   if (!tr) { return; }
-  var tbody = envRowsTbody();
-  if (tbody && tbody.querySelectorAll('tr.env-row').length <= 1) { return; }
-
   var nameInput = tr.querySelector('input[name^="var_name"]');
   var nome = nameInput ? nameInput.value.trim() : '';
   var isNew = tr.getAttribute('data-new') === '1';
 
   if (nome === '' || isNew) {
     tr.remove();
+    syncEnvEmpty();
     return;
   }
   var resposta = prompt('Para apagar a variável "' + nome + '", digite o nome dela exatamente:');
   if (resposta === null) { return; }
   if (resposta.trim() === nome) {
     tr.remove();
+    syncEnvEmpty();
   } else {
     alert('Nome não confere. A variável não foi apagada.');
   }

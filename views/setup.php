@@ -9,7 +9,8 @@ $title = 'Primeira vez';
 
   <header class="border-b border-outline-variant bg-surface-container-low">
     <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
-      <a href="<?= Http::e(Http::url('login')) ?>" class="logo-link" aria-label="wk-cofre">
+      <?php $voltarUrl = !empty($loaded) ? Http::url('dashboard') : Http::url('login'); ?>
+      <a href="<?= Http::e($voltarUrl) ?>" class="logo-link" aria-label="wk-cofre">
         <span class="logo-icon">
           <img src="<?= Http::e(Http::asset('assets/img/logo-wk.webp')) ?>" alt="WK Cofre">
         </span>
@@ -19,9 +20,9 @@ $title = 'Primeira vez';
         </span>
       </a>
 
-      <a href="<?= Http::e(Http::url('login')) ?>" class="btn-secondary">
+      <a href="<?= Http::e($voltarUrl) ?>" class="btn-secondary">
         <span class="material-symbols-outlined fs-headline-md" aria-hidden="true">arrow_back</span>
-        <span>Voltar ao in&iacute;cio</span>
+        <span><?= !empty($loaded) ? 'Voltar ao painel' : 'Voltar ao in&iacute;cio' ?></span>
       </a>
     </div>
   </header>

@@ -52,15 +52,6 @@ $acaoHeader = '
         </div>
       </div>
 
-      <div class="flex items-center gap-2">
-        <span class="fs-body-sm text-on-surface-variant" id="teste-resumo" aria-live="polite">
-          <?= $contagem['ok'] ?> ok &middot; <?= $contagem['fail'] ?> falha(s) &middot; <?= $contagem['unknown'] ?> sem teste
-        </span>
-        <button type="button" class="btn-secondary" id="btn-testar-todas" onclick="testarTodas(this)">
-          <span class="material-symbols-outlined fs-headline-md" aria-hidden="true">network_check</span>
-          <span>Testar todas as chaves</span>
-        </button>
-      </div>
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
@@ -121,7 +112,7 @@ $acaoHeader = '
       <?php endif; ?>
     </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
       <div class="form-field">
         <label for="f-deploy-type">Destino</label>
         <select id="f-deploy-type" name="deploy_type">
@@ -186,7 +177,7 @@ $acaoHeader = '
         </button>
       <?php endif; ?>
     </div>
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
       <div class="form-field">
         <label for="f-rotacao-dias">Intervalo em dias</label>
         <input id="f-rotacao-dias" type="number" min="0" max="3650" name="rotacao_dias" value="<?= (int)($rotacao['dias'] ?? 90) ?>">
@@ -199,7 +190,7 @@ $acaoHeader = '
           <span class="fs-label-sm text-on-surface-variant">Ativar aviso</span>
         </label>
       </div>
-      <div class="form-field">
+      <div class="form-field md:text-right md:items-end">
         <label>&Uacute;ltima rota&ccedil;&atilde;o</label>
         <p class="fs-body-sm text-on-surface-variant">
           <?= (string)($rotacao['ultima'] ?? '') !== '' ? Http::e(date('d/m/Y', (int)strtotime((string)$rotacao['ultima']))) : 'Nunca registrada' ?>
@@ -221,10 +212,19 @@ $acaoHeader = '
         </p>
       </div>
 
-      <button type="button" onclick="addEnvRow()" class="btn-secondary">
-        <span class="material-symbols-outlined fs-headline-md" aria-hidden="true">add</span>
-        <span>Adicionar outra linha</span>
-      </button>
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="fs-body-sm text-on-surface-variant" id="teste-resumo" aria-live="polite">
+          <?= $contagem['ok'] ?> ok &middot; <?= $contagem['fail'] ?> falha(s) &middot; <?= $contagem['unknown'] ?> sem teste
+        </span>
+        <button type="button" class="btn-secondary" id="btn-testar-todas" onclick="testarTodas(this)">
+          <span class="material-symbols-outlined fs-headline-md" aria-hidden="true">network_check</span>
+          <span>Testar todas as chaves</span>
+        </button>
+        <button type="button" onclick="addEnvRow()" class="btn-secondary">
+          <span class="material-symbols-outlined fs-headline-md" aria-hidden="true">add</span>
+          <span>Adicionar outra chave</span>
+        </button>
+      </div>
     </div>
 
     <div class="w-full overflow-x-auto border border-outline-variant rounded bg-surface-container">
@@ -292,37 +292,13 @@ $acaoHeader = '
           </tr>
         <?php $i++; endforeach; ?>
 
-        <tr class="env-row" data-idx="<?= $i ?>" data-new="1">
-          <td>
-            <span class="status-dot" data-status="" title="Nova chave (salve antes de testar)"></span>
+        <?php if ($vars === []): ?>
+        <tr class="env-empty">
+          <td colspan="6" class="fs-body-sm text-on-surface-variant" style="text-align:center;padding:20px">
+            Nenhuma chave cadastrada ainda. Use <strong class="text-primary">Adicionar outra chave</strong> para come&ccedil;ar.
           </td>
-          <td>
-            <input type="text" name="var_name[<?= $i ?>]" placeholder="GROQ_API_KEY" class="fonte-mono fs-mono-md" autocapitalize="none" autocorrect="off" spellcheck="false">
-          </td>
-          <td>
-            <select name="var_service[<?= $i ?>]">
-              <?php foreach ($servicos as $key => $label): ?>
-                <option value="<?= Http::e((string)$key) ?>" <?= $key === 'groq' ? 'selected' : '' ?>><?= Http::e((string)$label) ?></option>
-              <?php endforeach; ?>
-            </select>
-          </td>
-          <td>
-            <div class="relative flex items-center">
-              <input type="password" name="var_value[<?= $i ?>]" placeholder="cole a chave aqui" autocomplete="new-password" class="fonte-mono fs-mono-md" style="padding-right:38px">
-              <button type="button" class="absolute right-2-5 password-toggle" aria-label="Mostrar ou ocultar valor">
-                <span class="material-symbols-outlined fs-headline-md" aria-hidden="true">visibility</span>
-              </button>
-            </div>
-          </td>
-          <td>
-            <label class="inline-flex items-center gap-2 cursor-pointer select-none">
-              <input type="hidden" name="var_active[<?= $i ?>]" value="0">
-              <input type="checkbox" name="var_active[<?= $i ?>]" value="1" checked>
-              <span class="fs-label-sm text-primary">Ativo</span>
-            </label>
-          </td>
-          <td></td>
         </tr>
+        <?php endif; ?>
         </tbody>
       </table>
     </div>

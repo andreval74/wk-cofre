@@ -25,7 +25,7 @@ $rotulos = [
   'rotacao.registrada' => 'Rotação registrada',
 ];
 ?>
-<section class="flex flex-col gap-6 max-w-5xl mx-auto w-full">
+<section class="flex flex-col gap-6 w-full">
   <article class="card-action flex flex-col gap-4">
     <header class="flex flex-col gap-2">
       <span class="session-badge"><span class="material-symbols-outlined text-primary fs-body-md" aria-hidden="true">history</span><span>Registro local</span></span>
@@ -36,7 +36,13 @@ $rotulos = [
       <p class="fs-body-md text-on-surface-variant">Nenhum evento registrado ainda.</p>
     <?php else: ?>
       <div class="table-wrap">
-        <table class="data-table">
+        <table class="data-table audit-table">
+          <colgroup>
+            <col style="width:15%">
+            <col style="width:22%">
+            <col>
+            <col style="width:14%">
+          </colgroup>
           <thead><tr><th>Quando</th><th>Evento</th><th>Detalhe</th><th>IP</th></tr></thead>
           <tbody>
           <?php foreach (array_slice($entries, 0, 100) as $e): ?>

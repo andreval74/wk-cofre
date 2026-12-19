@@ -93,6 +93,7 @@ button{font:inherit;cursor:pointer}
 /* Alinhamento */
 .items-center{align-items:center}
 .items-start{align-items:flex-start}
+.items-end{align-items:flex-end}
 .justify-center{justify-content:center}
 .justify-between{justify-content:space-between}
 .justify-end{justify-content:flex-end}
@@ -375,6 +376,9 @@ tbody tr:last-child td{border-bottom:none}
 .table-container table{min-width:700px}
 .truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:260px;display:inline-block;vertical-align:middle}
 .tabela-variaveis{min-width:860px}
+.table-wrap{width:100%;overflow-x:auto;border:1px solid var(--wk-outline-variant);border-radius:var(--wk-radius-md);background:var(--wk-surface-container-low)}
+.audit-table{table-layout:fixed;min-width:640px}
+.audit-table td{overflow-wrap:anywhere}
 
 /* --- 4.7 Chips e badges --- */
 .status-dot{
@@ -637,6 +641,9 @@ tbody tr:last-child td{border-bottom:none}
 @media(min-width:768px){
   .md\:flex{display:flex}
   .md\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .md\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .md\:text-right{text-align:right}
+  .md\:items-end{align-items:flex-end}
 }
 @media(min-width:1024px){
   .kpi-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
