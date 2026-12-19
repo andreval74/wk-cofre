@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>wk-cofre &mdash; Cofre central de chaves e .env.local | WebKeeper</title>
+<meta name="description" content="Centralize as chaves de API dos seus sistemas em um cofre criptografado, gere .env.local com um clique e mantenha o .env.example limpo para o GitHub.">
+<link rel="icon" href="public/assets/img/logo-wk.webp" type="image/webp">
+<link rel="stylesheet" href="public/assets/css/tokens.css">
+<link rel="stylesheet" href="public/assets/css/app.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+</head>
+<body class="bg-surface text-on-surface fonte-corpo fs-body-md antialiased">
+
+<div class="min-h-1024 flex flex-col">
+
+  <!-- ===================== Cabeçalho ===================== -->
+  <header class="top-header">
+    <div class="header-content">
+      <a href="index.html" class="logo-link" aria-label="wk-cofre — in&iacute;cio">
+        <span class="logo-icon">
+          <img src="public/assets/img/logo-wk.webp" alt="WK Cofre">
+        </span>
+        <span class="logo-text">
+          <span class="brand-name">wk-cofre</span>
+          <span class="brand-sub">Cofre central</span>
+        </span>
+      </a>
+
+      <nav class="lp-nav" aria-label="Navega&ccedil;&atilde;o principal">
+        <a href="#fluxo">Como funciona</a>
+        <a href="#seguranca">Seguran&ccedil;a</a>
+        <a href="#acesso">Acesso ao cofre</a>
+      </nav>
+
+      <div class="header-actions">
+        <a href="#acesso" class="btn-primary">
+          <span class="material-symbols-outlined fs-headline-md" aria-hidden="true">lock_open</span>
+          <span>Acessar cofre</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1">
+
+    <!-- ===================== Hero ===================== -->
+    <section class="lp-section">
+      <div class="lp-container">
+        <div class="lp-hero">
+
+          <div class="flex flex-col gap-5">
+            <span class="lp-pill">
+              <span class="dot" aria-hidden="true"></span>
+              Cofre central &middot; Criptografia local
+            </span>
+
+            <h1 class="lp-display">
+              Suas chaves de API trancadas no cofre, prontas para cada sistema.
+            </h1>
+
+            <p class="lp-lead">
+              Centralize credenciais de projetos locais e de clientes em um &uacute;nico painel
+              criptografado. Gere arquivos <span class="fonte-mono fs-mono-md text-on-surface">.env.local</span>
+              com um clique, mantenha o <span class="fonte-mono fs-mono-md text-on-surface">.env.example</span>
+              limpo para o GitHub e teste servi&ccedil;os sem expor segredos na tela.
+            </p>
+
+            <div class="flex flex-wrap items-center gap-3">
+              <a href="#acesso" class="btn-with-icon">
+                <span class="material-symbols-outlined fs-headline-md" aria-hidden="true">shield_lock</span>
+                <span>Desbloquear cofre</span>
+              </a>
+              <a href="#fluxo" class="btn-secondary">
+                <span>Ver os 4 passos</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Prévia técnica do cofre -->
+          <div class="lp-terminal" aria-hidden="true">
+            <div class="lp-terminal-bar">
+              <span class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary fs-headline-md">terminal</span>
+                <span class="fonte-mono fs-mono-sm text-on-surface">WK An&aacute;lise &middot; wk-analise</span>
+              </span>
+              <span class="px-2 py-0-5 rounded-full bg-primary-15 border border-primary-40 fonte-mono fs-mono-sm text-primary">.env.local</span>
+            </div>
+
+            <div class="lp-terminal-body">
+              <div class="lp-terminal-line"><span class="com"># Gerado automaticamente pelo wk-cofre</span></div>
+              <div class="lp-terminal-line">GROQ_API_KEY=<span class="val">gsk_1234••••••••9012</span></div>
+              <div class="lp-terminal-line">GROQ_MODEL=<span class="val">llama-3.3-70b-versatile</span></div>
+              <div class="lp-terminal-line">WK_OWNER=<span class="val">minha_administracao</span></div>
+            </div>
+
+            <div class="lp-terminal-foot">
+              <span class="fs-body-sm text-on-surface-variant">Destino: C:\xampp\htdocs\wk-analise</span>
+              <span class="inline-flex items-center gap-1-5 fs-label-sm text-primary">
+                <span class="material-symbols-outlined fs-body-md">verified_user</span>
+                Protegido
+              </span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== Como funciona ===================== -->
+    <section id="fluxo" class="lp-section lp-section--alt">
+      <div class="lp-container">
+        <div class="mb-4">
+          <h2 class="lp-display-sm mb-2">Como funciona o wk-cofre</h2>
+          <p class="lp-lead">
+            Quatro etapas objetivas para manter suas chaves seguras fora do reposit&oacute;rio
+            e aplicadas nos diret&oacute;rios certos.
+          </p>
+        </div>
+
+        <div class="lp-cards">
+          <article class="card-elevated flex flex-col gap-2">
+            <div class="lp-icon-box"><span class="material-symbols-outlined fs-headline-md">lock</span></div>
+            <h3 class="fonte-headline fs-headline-md text-on-surface">Cofre</h3>
+            <p class="fs-body-md text-on-surface-variant">Guarda todas as chaves de IA, bancos e APIs com criptografia AES-256-GCM por sistema.</p>
+          </article>
+
+          <article class="card-elevated flex flex-col gap-2">
+            <div class="lp-icon-box"><span class="material-symbols-outlined fs-headline-md">description</span></div>
+            <h3 class="fonte-headline fs-headline-md text-on-surface">.env.local</h3>
+            <p class="fs-body-md text-on-surface-variant">Arquivo gerado na pasta de destino ao clicar em Aplicar. Nunca &eacute; enviado para o GitHub.</p>
+          </article>
+
+          <article class="card-elevated flex flex-col gap-2">
+            <div class="lp-icon-box lp-icon-box--secondary"><span class="material-symbols-outlined fs-headline-md">schema</span></div>
+            <h3 class="fonte-headline fs-headline-md text-on-surface">.env.example</h3>
+            <p class="fs-body-md text-on-surface-variant">Molde limpo apenas com os nomes das vari&aacute;veis, sem valores secretos, seguro para versionamento.</p>
+          </article>
+
+          <article class="card-elevated flex flex-col gap-2">
+            <div class="lp-icon-box"><span class="material-symbols-outlined fs-headline-md">verified</span></div>
+            <h3 class="fonte-headline fs-headline-md text-on-surface">Testar</h3>
+            <p class="fs-body-md text-on-surface-variant">Consulta o servi&ccedil;o externo para confirmar se a chave responde, sem revelar o segredo na interface.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== Segurança + Acesso ===================== -->
+    <section id="seguranca" class="lp-section">
+      <div class="lp-container">
+        <div class="lp-split">
+
+          <div class="flex flex-col gap-3">
+            <h2 class="lp-display-sm">Separa&ccedil;&atilde;o clara entre suas chaves e as do cliente</h2>
+            <p class="lp-lead">
+              Ideal para ag&ecirc;ncias e desenvolvedores que mant&ecirc;m sistemas pr&oacute;prios em
+              servidor local e projetos entregues para compradores.
+            </p>
+
+            <ul class="flex flex-col gap-3 mt-2" style="list-style:none">
+              <li class="lp-check">
+                <span class="material-symbols-outlined fs-headline-md">check_circle</span>
+                <span class="fs-body-md text-on-surface">Controle de propriedade por sistema: <strong>Minha</strong> ou <strong>Cliente</strong>.</span>
+              </li>
+              <li class="lp-check">
+                <span class="material-symbols-outlined fs-headline-md">check_circle</span>
+                <span class="fs-body-md text-on-surface">Mascaramento autom&aacute;tico de segredos com ativa&ccedil;&atilde;o individual por linha.</span>
+              </li>
+              <li class="lp-check">
+                <span class="material-symbols-outlined fs-headline-md">check_circle</span>
+                <span class="fs-body-md text-on-surface">Mapeamento direto de pastas locais como <span class="fonte-mono fs-mono-sm text-primary">C:\xampp\htdocs\...</span></span>
+              </li>
+              <li class="lp-check">
+                <span class="material-symbols-outlined fs-headline-md">check_circle</span>
+                <span class="fs-body-md text-on-surface">Sema&aacute;foro de status por chave: verde quando o teste passa, vermelho quando falha.</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- ===== Acesso ao cofre: aqui entra o login.html ===== -->
+          <div id="acesso">
+            <div id="login-slot" aria-live="polite">
+              <article class="card-action flex flex-col gap-3">
+                <h2 class="fonte-headline fs-headline-lg text-on-surface">Acessar cofre central</h2>
+                <p class="fs-body-sm text-on-surface-variant">Carregando formul&aacute;rio de acesso&hellip;</p>
+              </article>
+            </div>
+            <noscript>
+              <p class="fs-body-sm text-on-surface-variant mt-2">
+                Ative o JavaScript ou acesse diretamente <a href="login" class="text-primary">a p&aacute;gina de login</a>.
+              </p>
+            </noscript>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================== Rodapé ===================== -->
+  <footer class="border-t border-outline-variant bg-surface-container-lowest">
+    <div class="lp-container flex flex-wrap items-center justify-between gap-3" style="padding-top:24px;padding-bottom:24px">
+      <span class="fs-body-sm text-on-surface-variant">Cofre local &middot; &copy;2026 &middot; WebKeeper</span>
+      <span class="fonte-mono fs-mono-sm text-outline">wkcofre.webkeeper.com.br</span>
+    </div>
+  </footer>
+
+</div>
+
+<script>
+/* ---------------------------------------------------------------------------
+   Inclui login.html no lugar marcado (#login-slot) e prepara o formulário.
+   Scripts dentro de HTML injetado não rodam, por isso a lógica fica aqui.
+   --------------------------------------------------------------------------- */
+(async function incluirLogin() {
+  var slot = document.getElementById('login-slot');
+  if (!slot) { return; }
+
+  try {
+    var resp = await fetch('login.html', { cache: 'no-store' });
+    if (!resp.ok) { throw new Error('HTTP ' + resp.status); }
+    slot.innerHTML = await resp.text();
+  } catch (e) {
+    slot.innerHTML =
+      '<article class="card-action flex flex-col gap-3">' +
+        '<h2 class="fonte-headline fs-headline-lg text-on-surface">Acessar cofre central</h2>' +
+        '<p class="fs-body-sm text-on-surface-variant">Não foi possível carregar o formulário.</p>' +
+        '<a class="btn-primary" href="login">Ir para a página de login</a>' +
+      '</article>';
+    return;
+  }
+
+  /* Token CSRF */
+  try {
+    var cr = await fetch('csrf', { headers: { 'Accept': 'application/json' }, credentials: 'same-origin' });
+    var data = await cr.json();
+    var campo = slot.querySelector('input[name="csrf"]');
+    if (campo) { campo.value = data.csrf || ''; }
+    if (data.loaded === false) {
+      var aviso = slot.querySelector('#login-aviso');
+      if (aviso) {
+        aviso.hidden = false;
+        aviso.innerHTML = 'Primeiro acesso: o cofre ainda não foi criado. <a class="text-primary" href="setup">Criar cofre agora</a>.';
+      }
+    }
+  } catch (e) {
+    var aviso2 = slot.querySelector('#login-aviso');
+    if (aviso2) {
+      aviso2.hidden = false;
+      aviso2.textContent = 'Não foi possível preparar o formulário. Recarregue a página.';
+    }
+  }
+
+  /* Mostrar / ocultar senha */
+  var botao = slot.querySelector('[data-toggle-senha]');
+  var senha = slot.querySelector('#lp-password');
+  if (botao && senha) {
+    botao.addEventListener('click', function () {
+      var mostrar = senha.type === 'password';
+      senha.type = mostrar ? 'text' : 'password';
+      var icone = botao.querySelector('.material-symbols-outlined');
+      if (icone) { icone.textContent = mostrar ? 'visibility_off' : 'visibility'; }
+    });
+  }
+
+  /* Foco automático quando o usuário chega pela âncora #acesso */
+  if (location.hash === '#acesso' && senha) {
+    senha.focus();
+  }
+})();
+</script>
+</body>
+</html>

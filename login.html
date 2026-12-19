@@ -1,0 +1,61 @@
+<!-- ==========================================================================
+     login.html — cartão de entrada (fragmento incluído em index.html)
+     O POST vai para a rota "login" do app; o token CSRF é preenchido por
+     index.html via GET "csrf". Não coloque <script> aqui: HTML injetado
+     via innerHTML não executa scripts.
+     ========================================================================== -->
+<article class="card-action flex flex-col gap-4" id="cartao-login">
+
+  <header class="flex flex-col gap-2">
+    <div class="flex items-center justify-between gap-2">
+      <span class="session-badge">
+        <span class="material-symbols-outlined text-primary fs-body-md" aria-hidden="true">shield_lock</span>
+        <span>Sess&atilde;o criptografada</span>
+      </span>
+      <span class="fonte-mono fs-mono-sm text-outline">AES-256</span>
+    </div>
+
+    <h2 class="fonte-headline fs-headline-lg text-on-surface mt-2">Desbloquear cofre</h2>
+    <p class="fs-body-md text-on-surface-variant">
+      Digite a senha do painel para abrir o cofre e gerenciar suas chaves.
+    </p>
+  </header>
+
+  <p class="aviso warn fs-body-sm" id="login-aviso" hidden role="status"></p>
+
+  <form method="post" action="login" class="flex flex-col gap-4" id="form-login" autocomplete="on">
+    <input type="hidden" name="csrf" id="login-csrf" value="">
+
+    <div class="form-field">
+      <label for="lp-password">Senha do painel</label>
+      <div class="relative flex items-center">
+        <input
+          id="lp-password"
+          name="password"
+          type="password"
+          required
+          autocomplete="current-password"
+          placeholder="Sua senha"
+          class="fonte-mono fs-mono-md"
+          style="padding-right:40px">
+        <button type="button" class="absolute right-3 password-toggle" data-toggle-senha aria-label="Mostrar ou ocultar senha">
+          <span class="material-symbols-outlined fs-headline-md" aria-hidden="true">visibility</span>
+        </button>
+      </div>
+    </div>
+
+    <button type="submit" class="btn-primary w-full">
+      <span class="material-symbols-outlined fs-headline-md" aria-hidden="true">lock_open</span>
+      <span>Abrir cofre</span>
+    </button>
+  </form>
+
+  <footer class="login-footer">
+    <span class="inline-flex items-center gap-2 fs-body-sm text-on-surface-variant">
+      <span class="material-symbols-outlined text-primary fs-body-md" aria-hidden="true">verified_user</span>
+      Chaves nunca v&atilde;o para o GitHub
+    </span>
+    <a href="setup" class="fs-body-sm text-primary hover-text-primary">Primeiro acesso</a>
+  </footer>
+
+</article>

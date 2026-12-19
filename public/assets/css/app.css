@@ -491,8 +491,91 @@ tbody tr:last-child td{border-bottom:none}
   color:var(--wk-on-surface-variant);
 }
 
-/* --- 4.11 Card de login --- */
-.login-card{
+/* --- 4.12 Landing page (index.html) --- */
+.lp-section{padding:56px 0}
+.lp-section--alt{
+  background:var(--wk-surface-container-low);
+  border-top:1px solid var(--wk-outline-variant);
+  border-bottom:1px solid var(--wk-outline-variant);
+}
+.lp-container{max-width:1152px;margin:0 auto;padding:0 24px}
+.lp-hero{display:grid;grid-template-columns:1fr;gap:32px;align-items:center}
+@media(min-width:1024px){.lp-hero{grid-template-columns:1.05fr .95fr}}
+.lp-cards{display:grid;grid-template-columns:1fr;gap:16px}
+@media(min-width:768px){.lp-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1024px){.lp-cards{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.lp-split{display:grid;grid-template-columns:1fr;gap:32px;align-items:start}
+@media(min-width:1024px){.lp-split{grid-template-columns:1fr 1fr}}
+.lp-display{
+  font-family:var(--wk-fonte-display);
+  font-size:clamp(30px,4.2vw,48px);
+  line-height:1.08;
+  letter-spacing:-1px;
+  font-weight:700;
+  text-wrap:balance;
+}
+.lp-display-sm{
+  font-family:var(--wk-fonte-headline);
+  font-size:clamp(24px,3vw,36px);
+  line-height:1.15;
+  letter-spacing:-.75px;
+  font-weight:700;
+}
+.lp-lead{font-size:var(--wk-fs-body-lg);line-height:24px;color:var(--wk-on-surface-variant);max-width:60ch}
+.lp-pill{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:6px 14px;border-radius:9999px;
+  background:var(--wk-surface-container);
+  border:1px solid var(--wk-outline-variant);
+  font-family:var(--wk-fonte-mono);
+  font-size:var(--wk-fs-mono-sm);
+  color:var(--wk-primary);
+}
+.lp-pill .dot{width:8px;height:8px;border-radius:50%;background:var(--wk-primary)}
+.lp-nav{display:flex;align-items:center;gap:24px}
+.lp-nav a{color:var(--wk-on-surface-variant);font-size:var(--wk-fs-label-lg);font-weight:500}
+.lp-nav a:hover{color:var(--wk-on-surface)}
+@media(max-width:900px){.lp-nav{display:none}}
+.lp-terminal{
+  background:var(--wk-surface-container-lowest);
+  border:1px solid var(--wk-outline-variant);
+  border-radius:var(--wk-radius-md);
+  overflow:hidden;
+}
+.lp-terminal-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:10px 16px;
+  background:var(--wk-surface-container);
+  border-bottom:1px solid var(--wk-outline-variant);
+}
+.lp-terminal-body{
+  padding:20px;
+  display:flex;flex-direction:column;gap:8px;
+  font-family:var(--wk-fonte-mono);
+  font-size:var(--wk-fs-mono-md);
+}
+.lp-terminal-line{color:var(--wk-on-surface)}
+.lp-terminal-line .val{color:var(--wk-primary)}
+.lp-terminal-line .com{color:var(--wk-outline)}
+.lp-terminal-foot{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:10px 16px;
+  background:var(--wk-surface-container);
+  border-top:1px solid var(--wk-outline-variant);
+}
+.lp-check{display:flex;align-items:flex-start;gap:12px}
+.lp-check .material-symbols-outlined{color:var(--wk-primary);margin-top:1px;flex:none}
+.lp-icon-box{
+  width:40px;height:40px;flex:none;
+  display:flex;align-items:center;justify-content:center;
+  border-radius:var(--wk-radius);
+  background:var(--wk-surface-container-high);
+  border:1px solid var(--wk-outline-variant);
+  color:var(--wk-primary);
+}
+.lp-icon-box--secondary{color:var(--wk-secondary)}
+
+/* --- 4.11 Card de login --- */.login-card{
   background:var(--wk-surface-container);
   border:1px solid var(--wk-outline-variant);
   border-radius:var(--wk-radius-md);

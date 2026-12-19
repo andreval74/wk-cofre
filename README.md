@@ -9,10 +9,14 @@ Pense nele como um **cadeado** para as chaves dos seus sistemas.
 ## Como rodar local (XAMPP)
 
 1. Abra `C:\xampp\htdocs\wk-cofre`.
-2. No navegador, entre em `http://localhost/wk-cofre/public/`.
-3. Na primeira vez, escolha uma senha do painel. O cofre cria sozinho uma **chave mestra** — guarde essa chave fora do GitHub.
-4. Clique em **+ Adicionar**, cadastre o sistema e cole as chaves.
-5. Clique em **Aplicar**. O cofre escreve `.env.local` na pasta do sistema e faz backup do anterior.
+2. No navegador, entre em `http://localhost/wk-cofre/` — você cai na **landing page** (`index.html`).
+3. Clique em **Acessar cofre** (ou role até *Acesso ao cofre*) e digite a senha do painel.
+4. Na primeira vez, use **Primeiro acesso** para criar o cofre e escolha uma senha. O cofre cria sozinho uma **chave mestra** — guarde essa chave fora do GitHub.
+5. No painel, clique em **Adicionar sistema**, cadastre o sistema e cole as chaves.
+6. Clique em **Aplicar**. O cofre escreve `.env.local` na pasta do sistema e faz backup do anterior.
+
+> A landing page (`index.html`) usa o fragmento `login.html` (incluído via JavaScript) e obtém o token CSRF em `GET /csrf`.
+> Para acessar o painel diretamente, use `http://localhost/wk-cofre/login`.
 
 Se preferir, use o PHP direto:
 
@@ -24,9 +28,9 @@ Depois entre em `http://127.0.0.1:8123/`.
 
 ## Hostinger / hospedagem compartilhada
 
-Se o domínio estiver apontado para a **raiz** do projeto, basta acessar `/`: existe um `index.php` na raiz que redireciona o carregamento para `public/index.php`.
+Se o domínio estiver apontado para a **raiz** do projeto, o `index.html` da raiz é a landing page e o painel responde em `/login`, `/dashboard` etc. (o `.htaccess` da raiz encaminha as rotas para `index.php`).
 
-Se você puder escolher o **document root**, aponte diretamente para a pasta `public/` — é o caminho mais limpo.
+Se você puder escolher o **document root**, aponte diretamente para a pasta `public/` — é o caminho mais limpo (nesse caso a landing page fica em `/` servida pelo `public/index.html`, se você copiá-la para lá).
 
 Se aparecer **403**, confira:
 
@@ -71,9 +75,13 @@ Para hospedagem externa (GitHub Actions, Painel, cPanel etc.), use **variáveis 
 ## Estrutura
 
 ```
-public/index.php   painel (único ponto de entrada)
+index.html         landing page (LP) — servida em /
+login.html         fragmento do formulário de acesso (incluído em index.html)
+index.php          encaminha para public/index.php quando o docroot é a raiz
+public/index.php   painel (único ponto de entrada da aplicação)
+public/assets/     css (tokens.css + app.css), js (app.js) e imagens
 src/               lógica: criptografia, login, teste e aplicação
-views/             telas
+views/             telas do painel
 config/master.key  chave mestra (IGNORADA pelo Git)
 storage/vault.json cofre criptografado (IGNORADO pelo Git)
 scripts/serve.bat  servidor local de teste

@@ -1,4 +1,6 @@
 # wk-cofre: se este pasta for servida diretamente, bloquear arquivos internos
+DirectoryIndex index.html index.php
+
 <IfModule mod_authz_core.c>
     <FilesMatch "(^|/)(master\.key|vault\.json)$">
         Require all denied

@@ -80,6 +80,11 @@ function fail(string $message, string $where = 'dashboard'): never
 }
 
 try {
+    // Token CSRF para formulários estáticos (landing page / login.html)
+    if ($route === 'csrf') {
+        Http::json(['csrf' => Http::csrfToken(), 'loaded' => $loaded]);
+    }
+
     if (!$loaded || $route === 'setup') {
         if ($route === 'setup' && $method === 'POST') {
             Http::checkCsrf();
