@@ -44,6 +44,12 @@ $acaoHeader = '
   <a href="' . Http::e(Http::url('security')) . '" class="btn-secondary" title="Segurança e verificação em duas etapas" aria-label="Segurança e verificação em duas etapas">
     <span class="material-symbols-outlined fs-headline-md" aria-hidden="true">verified_user</span>
   </a>
+  <a href="' . Http::e(Http::url('backup')) . '" class="btn-secondary" title="Backup do cofre" aria-label="Backup do cofre">
+    <span class="material-symbols-outlined fs-headline-md" aria-hidden="true">backup</span>
+  </a>
+  <a href="' . Http::e(Http::url('audit')) . '" class="btn-secondary" title="Auditoria de acessos" aria-label="Auditoria de acessos">
+    <span class="material-symbols-outlined fs-headline-md" aria-hidden="true">history</span>
+  </a>
   <a href="' . Http::e(Http::url('logout')) . '" class="btn-secondary">
     <span class="material-symbols-outlined fs-headline-md" aria-hidden="true">logout</span>
     <span>Sair</span>

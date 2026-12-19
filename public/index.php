@@ -14,6 +14,7 @@ foreach ([
     'src/Deployer.php',
     'src/Totp.php',
     'src/Guard.php',
+    'src/Backup.php',
 ] as $file) {
     require_once dirname(__DIR__) . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $file);
 }
@@ -32,6 +33,7 @@ $flash = Http::flash();
 $vault = new Vault($configDir, $storageDir);
 $guard = new Guard($storageDir);
 $guard->headers();
+$backup = new Backup($storageDir);
 
 $forceHttps = getenv('COFRE_FORCE_HTTPS') === '1';
 $host = strtolower((string)($_SERVER['HTTP_HOST'] ?? ''));
@@ -377,7 +379,47 @@ try {
     }
 
     if ($route === 'audit' && $method === 'GET') {
+        render('audit', ['entries' => $guard->auditLog(), 'showSidebar' => false], $loaded);
+    }
+    if ($route === 'audit/json' && $method === 'GET') {
         Http::json(['ok' => true, 'entries' => $guard->auditLog()]);
+    }
+
+    if ($route === 'backup' && $method === 'GET') {
+        $_SESSION['restore_token'] = bin2hex(random_bytes(16));
+        render('backup', ['backups' => $backup->list(), 'token' => $_SESSION['restore_token'], 'showSidebar' => false], $loaded);
+    }
+
+    if ($route === 'backup/create' && $method === 'POST') {
+        Http::checkCsrf();
+        $nome = $backup->createFrom($storageDir . DIRECTORY_SEPARATOR . 'vault.json');
+        $guard->audit('backup.criado', $nome);
+        Http::flash('Backup cifrado criado: ' . $nome, 'ok');
+        Http::redirect('backup');
+    }
+
+    if ($route === 'backup/download' && $method === 'GET') {
+        $path = $backup->path(Http::get('name'));
+        if ($path === null) { fail('Backup não encontrado.'); }
+        $guard->audit('backup.download', basename($path));
+        header('Content-Type: application/octet-stream');
+        header('Content-Disposition: attachment; filename="' . basename($path) . '"');
+        header('Content-Length: ' . filesize($path));
+        readfile($path);
+        exit;
+    }
+
+    if ($route === 'backup/restore' && $method === 'POST') {
+        Http::checkCsrf();
+        $nome = Http::post('name');
+        if (!hash_equals((string)($_SESSION['restore_token'] ?? ''), Http::post('token'))) {
+            throw new RuntimeException('Confirmação inválida. Abra o backup novamente.');
+        }
+        $backup->restore($nome, $storageDir . DIRECTORY_SEPARATOR . 'vault.json');
+        unset($_SESSION['restore_token']);
+        $guard->audit('backup.restaurado', $nome);
+        Http::flash('Cofre restaurado do backup ' . $nome . '. Saia e entre novamente.', 'ok');
+        Http::redirect('logout');
     }
 
     if ($route === 'logout') {
@@ -408,6 +450,7 @@ try {
         $system = Systems::normalize($_POST, $existing);
         $data = $vault->upsertSystem($data, $system);
         $vault->save($data, $master);
+        $guard->audit('sistema.salvo', 'Sistema ' . $system['id'] . ' (' . $system['name'] . ')');
         Http::flash('Sistema salvo no cofre.', 'ok');
         if (isset($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest') {
             header('Content-Type: application/json');
@@ -441,6 +484,7 @@ try {
             $vault->save($data, $master);
         }
         $result = (new Deployer())->apply($system, $root);
+        $guard->audit('config.aplicada', 'Sistema ' . $id . ' -> ' . $result['env_local']);
         Http::flash('Aplicado! Arquivo: ' . $result['env_local'] . ' (' . $result['vars'] . ' variáveis). Backup do anterior mantido.', 'ok');
         if (isset($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest') {
             header('Content-Type: application/json');
@@ -454,6 +498,7 @@ try {
         Http::checkCsrf();
         $data = $vault->deleteSystem($data, $id);
         $vault->save($data, $master);
+        $guard->audit('sistema.excluido', 'Sistema ' . $id);
         if (isset($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest') {
             header('Content-Type: application/json');
             echo json_encode(['ok' => true, 'message' => 'Sistema removido do cofre.']);
@@ -523,6 +568,7 @@ try {
             $system['updated_at'] = date('c');
             $data = $vault->upsertSystem($data, $system);
             $vault->save($data, $master);
+            $guard->audit('chaves.testadas', 'Sistema ' . $id . ': ' . count($resultados) . ' chave(s)');
         }
 
         if (Http::wantsJson()) {
