@@ -275,6 +275,14 @@ try {
         render('twofactor', ['error' => $erro2fa, 'showSidebar' => false]);
     }
 
+    // ---------------------------------------------------------------------
+    // Daqui para baixo todas as telas são privadas. Login, 2FA e /setup
+    // (troca de senha com senha atual) ficam acima deste ponto de propósito.
+    // ---------------------------------------------------------------------
+    if ($route !== 'logout' && !Auth::isLogged()) {
+        Http::redirect('login');
+    }
+
     if ($route === 'security' || $route === 'security/enable' || $route === 'security/disable' || $route === 'security/recovery') {
         $cfgSeg = $vault->load($master);
         $totpCfg = $cfgSeg['security']['totp'] ?? [];
