@@ -65,6 +65,17 @@ O botão **Aplicar** escreve o `.env.local` no servidor onde o cofre está rodan
 
 Para hospedagem externa (GitHub Actions, Painel, cPanel etc.), use **variáveis de ambiente / Secrets do provedor**. O painel mostra o caminho do arquivo gerado; envie esse arquivo apenas por canal seguro, nunca por commit.
 
+## Recuperar acesso pela linha de comando
+
+Execute no servidor onde o cofre está (precisa de `config/master.key`):
+
+```bash
+php scripts/reset-password.php "nova-senha-com-10-ou-mais"   # troca a senha, mantém a 2FA
+php scripts/reset-2fa.php                                    # gera nova chave e novos códigos de recuperação
+```
+
+`reset-2fa.php` mostra a chave do autenticador e os códigos de recuperação apenas uma vez. Cadastre a chave no Google Authenticator antes de sair do terminal.
+
 ## Regrinhas de ouro
 
 1. Nunca coloque chave em JavaScript do navegador.
