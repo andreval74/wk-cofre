@@ -5,108 +5,102 @@ $layout = 'centered';
 $title = 'Entrar';
 ?>
 <section class="min-h-1024 flex flex-col justify-between">
-  <!-- Cabeçalho mínimo -->
+
   <header class="border-b border-outline-variant bg-surface-container-low">
-    <div class="max-w-6xl mx-auto px-3 h-10 flex items-center justify-between gap-4">
-      <a href="<?= Http::e(Http::url('dashboard')) ?>" class="logo-link">
-        <div class="logo-icon">
-          <span class="material-symbols-outlined fonte-headline fs-title-md text-on-secondary-container">WK</span>
-        </div>
-        <div class="logo-text">
-          <span class="brand-name fonte-headline fs-title-md text-on-surface leading-none">wk-cofre</span>
-          <span class="brand-sub fonte-mono fs-mono-sm text-on-surface-variant">Cofre central</span>
-        </div>
+    <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
+      <a href="<?= Http::e(Http::url('login')) ?>" class="logo-link" aria-label="wk-cofre">
+        <span class="logo-icon">
+          <span class="fonte-display fs-title-md" style="font-weight:700;letter-spacing:-.5px">WK</span>
+        </span>
+        <span class="logo-text">
+          <span class="brand-name">wk-cofre</span>
+          <span class="brand-sub">Cofre central</span>
+        </span>
       </a>
 
-      <a href="<?= Http::e(Http::url('dashboard')) ?>" class="btn-secondary">
-        <span class="material-symbols-outlined fonte-headline fs-headline-md" aria-hidden="true">arrow_back</span>
-        <span class="fonte-rotulo fs-label-lg">Voltar ao início</span>
+      <a href="<?= Http::e(Http::url('login')) ?>" class="btn-secondary">
+        <span class="material-symbols-outlined fs-headline-md" aria-hidden="true">arrow_back</span>
+        <span>Voltar ao in&iacute;cio</span>
       </a>
     </div>
   </header>
 
-  <!-- Card de login centralizado -->
-  <main class="flex-1 flex items-center justify-center p-3">
-    <div class="w-full max-w-md flex flex-col gap-5">
-      <article class="card-action flex flex-col gap-5">
-        <header class="flex flex-col gap-3">
-          <div class="flex items-center justify-between gap-3">
-            <div class="inline-flex items-center gap-2 px-2-5 py-1 rounded-full bg-primary-15 border border-primary-40">
+  <main class="flex-1 flex items-center justify-center p-4">
+    <div class="w-full max-w-md flex flex-col gap-4">
+      <article class="card-action flex flex-col gap-4">
+
+        <header class="flex flex-col gap-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="session-badge">
               <span class="material-symbols-outlined text-primary fs-body-md" aria-hidden="true">shield_lock</span>
-              <span class="fonte-mono fs-mono-sm text-primary">Sessão criptografada</span>
-            </div>
+              <span>Sess&atilde;o criptografada</span>
+            </span>
             <span class="fonte-mono fs-mono-sm text-outline">v2.6</span>
           </div>
 
           <h1 class="fonte-headline fs-headline-lg text-on-surface mt-2">Desbloquear cofre</h1>
-          <p class="fonte-corpo fs-body-md text-on-surface-variant">
-            Entre com seu usuário e senha para gerenciar chaves e aplicar arquivos <span class="fonte-mono fs-mono-sm text-on-surface">.env.local</span>.
+          <p class="fs-body-md text-on-surface-variant">
+            Digite a senha do painel para abrir o cofre e gerenciar suas chaves.
           </p>
         </header>
 
         <?php if ($error !== ''): ?>
           <div class="aviso err" role="alert">
-            <div class="flex items-start gap-3">
-              <span class="material-symbols-outlined text-error fs-headline-md" aria-hidden="true">error</span>
-              <span><?= Http::e($error) ?></span>
-            </div>
+            <span class="material-symbols-outlined text-error fs-headline-md" aria-hidden="true">error</span>
+            <span class="fs-body-md"><?= Http::e($error) ?></span>
           </div>
         <?php endif; ?>
 
         <?php if (Auth::tooManyFailures()): ?>
           <div class="aviso warn" role="status">
-            <div class="flex items-start gap-3">
-              <span class="material-symbols-outlined text-error fs-headline-md" aria-hidden="true">error</span>
-              <span>Muitas tentativas erradas. Recarregue a página para liberar novas tentativas.</span>
-            </div>
+            <span class="material-symbols-outlined text-secondary fs-headline-md" aria-hidden="true">warning</span>
+            <span class="fs-body-md">Muitas tentativas erradas. Recarregue a p&aacute;gina para liberar novas tentativas.</span>
           </div>
         <?php endif; ?>
 
-        <form method="post" action="<?= Http::e(Http::url('login')) ?>" class="flex flex-col gap-4" onsubmit="event.preventDefault();">
-          <div class="form-field">
-            <span class="fonte-rotulo fs-label-sm text-on-surface-variant">E-mail ou usuário</span>
-            <input type="email" placeholder="admin@webkeeper.com.br" autocomplete="username" class="w-full rounded bg-surface-container-lowest border border-outline-variant px-3 py-2-5 fonte-corpo fs-body-md text-on-surface placeholder:text-outline focus-border-primary focus-ring-1 focus-outline-none">
-          </div>
+        <form method="post" action="<?= Http::e(Http::url('login')) ?>" class="flex flex-col gap-4">
+          <input type="hidden" name="csrf" value="<?= Http::e(Http::csrfToken()) ?>">
 
-          <div class="form-field password-field">
-            <div class="password-wrapper">
-              <span class="fonte-rotulo fs-label-sm text-on-surface-variant">Senha / Chave mestra</span>
-              <a href="#" class="fonte-rotulo fs-label-sm text-primary hover-text-primary">Esqueci a senha</a>
-            </div>
+          <div class="form-field">
+            <label for="password">Senha do painel</label>
             <div class="relative flex items-center">
-              <input id="login-password" type="password" placeholder="••••••••••••••••" autocomplete="current-password" class="w-full rounded bg-surface-container-lowest border border-outline-variant pl-3 pr-10 py-2-5 fonte-mono fs-mono-md text-on-surface placeholder:text-outline focus-border-primary focus-ring-1 focus-outline-none">
-              <button type="button" onclick="togglePassword('login-password','login-eye-icon')" aria-label="Mostrar ou ocultar senha" class="absolute right-3 text-outline hover:text-on-surface transition-colors duration-rapida ease-suave">
-                <span id="login-eye-icon" class="material-symbols-outlined fonte-headline fs-headline-md" aria-hidden="true">visibility</span>
+              <input
+                id="password"
+                name="password"
+                type="password"
+                required
+                autocomplete="current-password"
+                autofocus
+                placeholder="Sua senha"
+                class="fonte-mono fs-mono-md"
+                style="padding-right:40px">
+              <button type="button" class="absolute right-3 password-toggle" aria-label="Mostrar ou ocultar senha"
+                      onclick="togglePassword(document.getElementById('password'), this.querySelector('.material-symbols-outlined'))">
+                <span class="material-symbols-outlined fs-headline-md" aria-hidden="true">visibility</span>
               </button>
             </div>
           </div>
 
-          <label class="inline-flex items-center gap-2-5 cursor-pointer select-none pt-1">
-            <input type="checkbox" checked class="rounded bg-surface-container-lowest border-outline-variant text-primary focus-ring-primary">
-            <span class="fonte-corpo fs-body-sm text-on-surface-variant">Manter cofre desbloqueado neste navegador</span>
-          </label>
-
-          <div class="pt-2">
-            <button type="submit" class="btn-primary w-full">
-              <span class="material-symbols-outlined fonte-headline fs-headline-md" aria-hidden="true">lock_open</span>
-              <span class="fonte-rotulo fs-label-lg">Entrar no cofre</span>
-            </button>
-          </div>
+          <button type="submit" class="btn-primary w-full">
+            <span class="material-symbols-outlined fs-headline-md" aria-hidden="true">lock_open</span>
+            <span>Abrir cofre</span>
+          </button>
         </form>
 
         <footer class="login-footer">
-          <span class="inline-flex items-center gap-1-5 fonte-corpo fs-body-sm text-on-surface-variant">
+          <span class="inline-flex items-center gap-2 fs-body-sm text-on-surface-variant">
             <span class="material-symbols-outlined text-primary fs-body-md" aria-hidden="true">verified_user</span>
-            Chaves nunca vão para o GitHub
+            Chaves nunca v&atilde;o para o GitHub
           </span>
           <span class="fonte-mono fs-mono-sm text-outline">AES-256</span>
         </footer>
+
       </article>
     </div>
   </main>
 
-  <footer class="border-t border-outline-variant px-3 py-4 text-center">
-    <span class="fonte-corpo fs-body-sm text-on-surface-variant">Cofre local · ©2026 · WebKeeper</span>
+  <footer class="border-t border-outline-variant px-4 py-4 text-center">
+    <span class="fs-body-sm text-on-surface-variant">Cofre local &middot; &copy;2026 &middot; WebKeeper</span>
   </footer>
 </section>
 

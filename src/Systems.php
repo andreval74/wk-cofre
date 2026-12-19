@@ -102,22 +102,21 @@ final class Systems
         $delete = (array)($_POST['var_delete'] ?? []);
         $vars = is_array($system['vars'] ?? null) ? $system['vars'] : [];
 
-        $count = max(count(is_array($names) ? $names : []), count(is_array($services) ? $services : []));
-        for ($i = 0; $i < $count; $i++) {
-            $name = strtoupper(trim((string)($names[$i] ?? '')));
+        foreach ($names as $k => $rawName) {
+            $name = strtoupper(trim((string)$rawName));
             $name = preg_replace('/[^A-Z0-9_]/', '_', $name) ?? '';
-            $service = (string)($services[$i] ?? 'custom');
-            $rawValue = (string)($values[$i] ?? '');
-            $isActive = in_array($name, $actives, true);
-            $markedDelete = !empty($delete[$i]);
-
             if ($name === '') {
                 continue;
             }
-            if ($markedDelete) {
+            if (!empty($delete[$k])) {
                 unset($vars[$name]);
                 continue;
             }
+            $service = (string)($services[$k] ?? 'custom');
+            $rawValue = (string)($values[$k] ?? '');
+            $activeRaw = $actives[$k] ?? '0';
+            $isActive = !empty($activeRaw) && (string)$activeRaw !== '0';
+
             $previous = $vars[$name] ?? [];
             if ($rawValue === '__KEEP__' || ($rawValue === '' && array_key_exists('value', $previous))) {
                 $rawValue = (string)($previous['value'] ?? '');
@@ -154,7 +153,8 @@ final class Systems
             '',
         ];
         foreach (($system['vars'] ?? []) as $name => $meta) {
-            if (!empty($meta['active']) && $meta['active'] === false) {
+            // Variáveis marcadas como inativas não vão para o .env.local (ficam no cofre).
+            if (array_key_exists('active', $meta) && !$meta['active']) {
                 continue;
             }
             $value = (string)($meta['value'] ?? '');

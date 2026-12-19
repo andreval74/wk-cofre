@@ -2,16 +2,13 @@
 $title = $title ?? 'Cofre';
 $flash = $flash ?? null;
 $layout = $layout ?? 'normal';
+$acaoHeader = $acaoHeader ?? '';
 /** @var string $title */
 /** @var string $content */
 /** @var array|null $flash */
-$logado = Auth::isLogged();
-$uriAtual = (string)(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?? '/');
-$atual = 'painel';
-if (str_contains($uriAtual, '/system') || str_contains($uriAtual, '/test') || str_contains($uriAtual, '/apply')) {
-    $atual = 'sistemas';
-}
 $iconeAviso = ($flash['type'] ?? '') === 'ok' ? 'ok' : (($flash['type'] ?? '') === 'err' ? 'err' : 'info');
+$iconeNome = $iconeAviso === 'ok' ? 'check_circle' : ($iconeAviso === 'err' ? 'error' : 'info');
+$iconeCor  = $iconeAviso === 'ok' ? 'text-primary' : ($iconeAviso === 'err' ? 'text-error' : 'text-primary');
 ?>
 <!doctype html>
 <html lang="pt-BR">
@@ -22,48 +19,49 @@ $iconeAviso = ($flash['type'] ?? '') === 'ok' ? 'ok' : (($flash['type'] ?? '') =
 <link rel="icon" href="<?= Http::e(Http::asset('assets/img/logo-wk.webp')) ?>" type="image/webp">
 <link rel="stylesheet" href="<?= Http::e(Http::asset('assets/css/tokens.css')) ?>">
 <link rel="stylesheet" href="<?= Http::e(Http::asset('assets/css/app.css')) ?>">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
-<style>.material-symbols-outlined{font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;display:inline-block;width:1em;height:1em;line-height:1;}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
 </head>
 <body class="bg-surface text-on-surface fonte-corpo fs-body-md antialiased">
+
+<?php if ($layout === 'centered'): ?>
+  <?= $content ?>
+<?php else: ?>
 <div class="min-h-1024 flex flex-col">
-  <!-- Cabeçalho topo (sem sidebar) -->
-  <?php if ($layout !== 'centered'): ?>
+
   <header class="top-header">
     <div class="header-content">
       <div class="flex items-center gap-3">
-        <a href="<?= Http::e(Http::url('dashboard')) ?>" class="logo-link">
-          <div class="logo-icon">
-            <span class="material-symbols-outlined fonte-headline fs-title-md text-on-secondary-container">WK</span>
-          </div>
-          <div class="logo-text">
-            <span class="brand-name fonte-headline fs-title-md text-on-surface leading-none">wk-cofre</span>
-            <span class="brand-sub fonte-mono fs-mono-sm text-on-surface-variant">Cofre central</span>
-          </div>
+        <a href="<?= Http::e(Http::url('dashboard')) ?>" class="logo-link" aria-label="Ir para o painel">
+          <span class="logo-icon">
+            <span class="fonte-display fs-title-md" style="font-weight:700;letter-spacing:-.5px">WK</span>
+          </span>
+          <span class="logo-text">
+            <span class="brand-name">wk-cofre</span>
+            <span class="brand-sub">Cofre central</span>
+          </span>
         </a>
 
-        <div class="hidden md:flex items-center gap-2 pl-3 border-l border-outline-variant">
-          <span class="w-2 h-2 rounded-full bg-primary"></span>
-          <h1 class="page-title fonte-headline fs-headline-md text-on-surface"><?= Http::e($title) ?></h1>
+        <div class="page-title">
+          <span class="dot" aria-hidden="true"></span>
+          <h1><?= Http::e($title) ?></h1>
         </div>
       </div>
 
-      <div class="header-actions flex items-center gap-2">
-        <?= $acaoHeader ?? '' ?>
+      <?php if ($acaoHeader !== ''): ?>
+      <div class="header-actions">
+        <?= $acaoHeader ?>
       </div>
+      <?php endif; ?>
     </div>
   </header>
-  <?php endif; ?>
 
   <main class="main-content">
     <?php if (!empty($flash)): ?>
-      <div class="aviso card-action mb-3">
-        <div class="flex items-start gap-3">
-          <span class="material-symbols-outlined <?= $iconeAviso === 'ok' ? 'text-primary' : ($iconeAviso === 'err' ? 'text-error' : 'text-info') ?> fs-headline-md" aria-hidden="true">
-            <?= $iconeAviso === 'ok' ? 'check_circle' : ($iconeAviso === 'err' ? 'error' : 'info') ?>
-          </span>
-          <span><?= Http::e($flash['message']) ?></span>
-        </div>
+      <div class="aviso <?= Http::e((string)($flash['type'] ?? 'info')) ?>" role="status" aria-live="polite">
+        <span class="material-symbols-outlined <?= $iconeCor ?> fs-headline-md" aria-hidden="true"><?= $iconeNome ?></span>
+        <span class="fs-body-md"><?= Http::e((string)($flash['message'] ?? '')) ?></span>
       </div>
     <?php endif; ?>
 
@@ -73,7 +71,9 @@ $iconeAviso = ($flash['type'] ?? '') === 'ok' ? 'ok' : (($flash['type'] ?? '') =
       <span>Cofre local · ©2026 · WebKeeper</span>
     </footer>
   </main>
+
 </div>
+<?php endif; ?>
 
 <script src="<?= Http::e(Http::asset('assets/js/app.js')) ?>"></script>
 </body>

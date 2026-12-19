@@ -65,7 +65,9 @@ if (!$configWritable || !$storageWritable) {
 
 function render(string $view, array $vars = [], bool $loaded = false): never
 {
+    global $flash;
     $vars['showSidebar'] = $vars['showSidebar'] ?? (Auth::isLogged() && $loaded);
+    $vars['flash'] = $vars['flash'] ?? $flash;
     extract($vars, EXTR_SKIP);
     include dirname(__DIR__) . DIRECTORY_SEPARATOR . 'views' . DIRECTORY_SEPARATOR . $view . '.php';
     exit;
