@@ -12,6 +12,8 @@ foreach ([
     'src/Systems.php',
     'src/Tester.php',
     'src/Deployer.php',
+    'src/Totp.php',
+    'src/Guard.php',
 ] as $file) {
     require_once dirname(__DIR__) . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $file);
 }
@@ -28,6 +30,8 @@ foreach ([$configDir, $storageDir] as $dir) {
 Auth::configureSession();
 $flash = Http::flash();
 $vault = new Vault($configDir, $storageDir);
+$guard = new Guard($storageDir);
+$guard->headers();
 
 $forceHttps = getenv('COFRE_FORCE_HTTPS') === '1';
 $host = strtolower((string)($_SERVER['HTTP_HOST'] ?? ''));
@@ -88,7 +92,6 @@ try {
 
     if (!$loaded || $route === 'setup') {
         if ($route === 'setup' && $method === 'POST') {
-            Http::checkCsrf();
             $password = Http::post('password');
             $confirm = Http::post('confirm');
             if (strlen($password) < 10) {
@@ -96,6 +99,11 @@ try {
             }
             if (!hash_equals($password, $confirm)) {
                 throw new RuntimeException('As duas senhas não são iguais.');
+            }
+            Http::checkCsrf();
+            $limite = $guard->check('setup', 5, 900);
+            if ($limite['blocked']) {
+                throw new RuntimeException('Muitas tentativas. Tente novamente em ' . $limite['retry'] . 's.');
             }
             $isNew = !$vault->hasMasterKey();
             if ($isNew) {
@@ -109,11 +117,30 @@ try {
                 $hashAtual = (string)($data['auth']['password_hash'] ?? '');
                 $senhaAtual = Http::post('current');
                 if ($hashAtual === '' || !password_verify($senhaAtual, $hashAtual)) {
+                    $guard->fail('setup');
                     throw new RuntimeException('Senha atual incorreta.');
                 }
+                $totpAtivo = !empty($data['security']['totp']['enabled']);
+                if ($totpAtivo) {
+                    $code = Http::post('code');
+                    $ok = Totp::verify((string)($data['security']['totp']['secret'] ?? ''), $code);
+                    if (!$ok) {
+                        $rec = array_values((array)($data['security']['totp']['recovery'] ?? []));
+                        if (Totp::consumeRecoveryCode($code, $rec)) {
+                            $ok = true;
+                            $data['security']['totp']['recovery'] = $rec;
+                        }
+                    }
+                    if (!$ok) {
+                        $guard->fail('setup');
+                        throw new RuntimeException('Código do autenticador inválido.');
+                    }
+                }
             }
+            $guard->reset('setup');
             $data['auth'] = ['password_hash' => password_hash($password, PASSWORD_DEFAULT), 'updated_at' => date('c')];
             $vault->save($data, $key);
+            $guard->audit($isNew ? 'setup.criado' : 'setup.senha', 'Senha do painel atualizada');
             $_SESSION['logged'] = true;
             $_SESSION['user'] = 'admin';
             if ($isNew) {
@@ -124,24 +151,66 @@ try {
             Http::flash('Senha do painel atualizada.', 'ok');
             Http::redirect('dashboard');
         }
+        $cfgAtual = $loaded ? $vault->load($master) : [];
         render('setup', [
             'createdKey' => null,
             'error' => '',
             'showSidebar' => false,
+            'has2fa' => !empty($cfgAtual['security']['totp']['enabled']),
         ], $loaded);
     }
 
     if ($route === 'login') {
+        if ($method === 'POST' && Auth::twoFactorPending()) {
+            // Etapa expirou: refaz a senha e volta para o código.
+            Http::checkCsrf();
+            $data = $vault->load(trim((string)@file_get_contents($configDir . DIRECTORY_SEPARATOR . 'master.key')));
+            $hash = (string)($data['auth']['password_hash'] ?? '');
+            if ($hash === '' || !password_verify(Http::post('password'), $hash)) {
+                $guard->fail('login');
+                throw new RuntimeException('Senha errada. Tente de novo.');
+            }
+            $guard->reset('login');
+            Auth::passwordOk(true);
+            Http::redirect('twofactor');
+        }
         if ($method === 'POST') {
             Http::checkCsrf();
-            if (Auth::tooManyFailures()) {
-                throw new RuntimeException('Muitas tentativas erradas. Recarregue a página.');
+            $limite = $guard->check('login', 5, 900);
+            if ($limite['blocked']) {
+                throw new RuntimeException('Muitas tentativas erradas. Tente novamente em ' . $limite['retry'] . 's.');
             }
             $data = $vault->load(trim((string)@file_get_contents($configDir . DIRECTORY_SEPARATOR . 'master.key')));
             $hash = (string)($data['auth']['password_hash'] ?? '');
-            if ($hash === '' || !Auth::login(Http::post('password'), $hash)) {
+            $senhaPostada = Http::post('password');
+            $senhaOk = $hash !== '' && password_verify($senhaPostada, $hash);
+            $usouRecuperacao = false;
+            if (!$senhaOk && !empty($data['security']['totp']['enabled'])) {
+                $rec = array_values((array)($data['security']['totp']['recovery'] ?? []));
+                if (Totp::consumeRecoveryCode($senhaPostada, $rec)) {
+                    $senhaOk = true;
+                    $usouRecuperacao = true; // código de recuperação substitui as duas etapas
+                    $data['security']['totp']['recovery'] = $rec;
+                    $vault->save($data, trim((string)@file_get_contents($configDir . DIRECTORY_SEPARATOR . 'master.key')));
+                    $guard->audit('login.recuperacao', 'Código de recuperação aceito como etapa 1');
+                }
+            }
+            if (!$senhaOk) {
+                $guard->fail('login');
                 Auth::registerFailure();
                 throw new RuntimeException('Senha errada. Tente de novo.');
+            }
+            $guard->reset('login');
+            $tem2fa = !empty($data['security']['totp']['enabled']);
+            Auth::passwordOk($tem2fa && !$usouRecuperacao);
+            unset($data);
+            $guard->audit('login.senha', $usouRecuperacao ? 'Código de recuperação usado' : 'Senha correta');
+            if (Auth::twoFactorPending()) {
+                Http::redirect('twofactor');
+            }
+            if ($usouRecuperacao && $tem2fa) {
+                Http::flash('Código de recuperação usado. Gere novos códigos na tela de segurança.', 'info');
+                Http::redirect('security');
             }
             Http::flash('Cofre aberto.', 'ok');
             Http::redirect('dashboard');
@@ -149,7 +218,170 @@ try {
         render('login', ['error' => '', 'showSidebar' => false]);
     }
 
+    if ($route === 'twofactor') {
+        $master2fa = trim((string)@file_get_contents($configDir . DIRECTORY_SEPARATOR . 'master.key'));
+        if ($master2fa === '') {
+            Http::redirect('login');
+        }
+        if (Auth::isLogged()) {
+            Http::redirect('dashboard');
+        }
+        $erro2fa = '';
+        if ($method === 'POST' && !Auth::twoFactorPending()) {
+            $erro2fa = 'Etapa de verificação expirou. Digite a senha novamente.';
+        } elseif ($method === 'POST') {
+            try {
+            Http::checkCsrf();
+            $limite = $guard->check('2fa', 5, 900);
+            if ($limite['blocked']) {
+                throw new RuntimeException('Muitos códigos errados. Tente novamente em ' . $limite['retry'] . 's.');
+            }
+            $data = $vault->load($master2fa);
+            $totp = $data['security']['totp'] ?? [];
+            $code = Http::post('code');
+            $ok = !empty($totp['secret']) && Totp::verify((string)$totp['secret'], $code);
+            $tipo = '';
+            if (!$ok) {
+                $rec = array_values((array)($totp['recovery'] ?? []));
+                if (Totp::consumeRecoveryCode($code, $rec)) {
+                    $ok = true;
+                    $tipo = 'recuperacao';
+                    $totp['recovery'] = $rec;
+                    $data['security']['totp'] = $totp;
+                    $vault->save($data, $master2fa);
+                    $guard->audit('2fa.recuperacao', 'Código de recuperação usado no login');
+                }
+            }
+            if (!$ok) {
+                $guard->fail('2fa');
+                throw new RuntimeException('Código incorreto. Use o código atual do autenticador ou um código de recuperação.');
+            }
+            $guard->reset('2fa');
+            Auth::finishLogin();
+            $guard->audit('login.2fa', 'Código ' . ($tipo !== '' ? $tipo : 'TOTP') . ' aceito');
+            if ($tipo === 'recuperacao') {
+                Http::flash('Código de recuperação usado. Gere novos códigos na tela de segurança.', 'info');
+                Http::redirect('security');
+            }
+            Http::flash('Cofre aberto.', 'ok');
+            Http::redirect('dashboard');
+            } catch (Throwable $e) {
+                $erro2fa = $e->getMessage();
+            }
+        }
+        render('twofactor', ['error' => $erro2fa, 'showSidebar' => false]);
+    }
+
+    if ($route === 'security' || $route === 'security/enable' || $route === 'security/disable' || $route === 'security/recovery') {
+        $cfgSeg = $vault->load($master);
+        $totpCfg = $cfgSeg['security']['totp'] ?? [];
+        $habilitado = !empty($totpCfg['enabled']);
+
+        if ($route === 'security/enable' && $method === 'POST') {
+            Http::checkCsrf();
+            $secret = Totp::randomSecret();
+            $codes = Totp::generateRecoveryCodes();
+            $cfgSeg['security']['totp'] = [
+                'enabled' => true,
+                'secret' => $secret,
+                'recovery' => Totp::hashRecoveryCodes($codes),
+                'enabled_at' => date('c'),
+                'last_step' => intdiv(time(), 30),
+            ];
+            $vault->save($cfgSeg, $master);
+            $guard->audit('2fa.ativado', 'Verificação em duas etapas ativada');
+            render('security', [
+                'modo' => 'confirmar',
+                'secret' => $secret,
+                'uri' => Totp::provisioningUri($secret, 'admin@wk-cofre'),
+                'codes' => $codes,
+                'errors' => [],
+                'showSidebar' => false,
+            ], $loaded);
+        }
+
+        if ($route === 'security/enable' && $method === 'GET' && !$habilitado) {
+            render('security', ['modo' => 'intro', 'showSidebar' => false, 'errors' => []], $loaded);
+        }
+
+        if ($route === 'security' && $method === 'POST') {
+            Http::checkCsrf();
+            $modo = Http::post('mode');
+            $erros = [];
+            if ($modo === 'confirm') {
+                $limite = $guard->check('2fa-confirm', 5, 900);
+                if ($limite['blocked']) {
+                    $erros[] = 'Muitas tentativas. Aguarde ' . $limite['retry'] . 's.';
+                } elseif (!Totp::verify((string)($totpCfg['secret'] ?? ''), Http::post('code'))) {
+                    $guard->fail('2fa-confirm');
+                    $erros[] = 'Código incorreto. Confira o relógio e tente de novo.';
+                } else {
+                    $guard->reset('2fa-confirm');
+                    $cfgSeg['security']['totp']['confirmed_at'] = date('c');
+                    $vault->save($cfgSeg, $master);
+                    $guard->audit('2fa.confirmado', 'Leitura do código TOTP confirmada');
+                    Http::flash('Verificação em duas etapas ativada.', 'ok');
+                    Http::redirect('dashboard');
+                }
+                render('security', [
+                    'modo' => 'confirmar',
+                    'secret' => (string)($totpCfg['secret'] ?? ''),
+                    'uri' => Totp::provisioningUri((string)($totpCfg['secret'] ?? ''), 'admin@wk-cofre'),
+                    'codes' => [],
+                    'errors' => $erros,
+                    'showSidebar' => false,
+                ], $loaded);
+            }
+            if ($modo === 'disable') {
+                $ok = Totp::verify((string)($totpCfg['secret'] ?? ''), Http::post('code'));
+                if (!$ok) {
+                    $rec = array_values((array)($totpCfg['recovery'] ?? []));
+                    if (Totp::consumeRecoveryCode(Http::post('code'), $rec)) {
+                        $ok = true;
+                        $totpCfg['recovery'] = $rec;
+                    }
+                }
+                if (!$ok) {
+                    render('security', ['modo' => 'desativar', 'errors' => ['Código inválido.'], 'showSidebar' => false], $loaded);
+                }
+                unset($cfgSeg['security']['totp']);
+                $vault->save($cfgSeg, $master);
+                $guard->audit('2fa.desativado', 'Verificação em duas etapas desativada');
+                Http::flash('Verificação em duas etapas desativada.', 'ok');
+                Http::redirect('dashboard');
+            }
+            if ($modo === 'recovery') {
+                $ok = Totp::verify((string)($totpCfg['secret'] ?? ''), Http::post('code'));
+                if (!$ok) {
+                    render('security', ['modo' => 'recuperacao', 'errors' => ['Código inválido.'], 'showSidebar' => false], $loaded);
+                }
+                $codes = Totp::generateRecoveryCodes();
+                $cfgSeg['security']['totp']['recovery'] = Totp::hashRecoveryCodes($codes);
+                $vault->save($cfgSeg, $master);
+                $guard->audit('2fa.recuperacao', 'Códigos de recuperação gerados');
+                render('security', [
+                    'modo' => 'codigos',
+                    'codes' => $codes,
+                    'showSidebar' => false,
+                ], $loaded);
+            }
+        }
+
+        render('security', [
+            'modo' => $habilitado ? 'gerenciar' : 'intro',
+            'habilitado' => $habilitado,
+            'uri' => Totp::provisioningUri((string)($totpCfg['secret'] ?? ''), 'admin@wk-cofre'),
+            'errors' => [],
+            'showSidebar' => false,
+        ], $loaded);
+    }
+
+    if ($route === 'audit' && $method === 'GET') {
+        Http::json(['ok' => true, 'entries' => $guard->auditLog()]);
+    }
+
     if ($route === 'logout') {
+        if (Auth::isLogged()) { $guard->audit('logout', 'Sessão encerrada'); }
         Auth::logout();
         Http::redirect('login');
     }
@@ -314,7 +546,8 @@ try {
 } catch (Throwable $e) {
     $message = $e->getMessage();
     if ($route === 'setup') {
-        render('setup', ['createdKey' => null, 'error' => $message, 'showSidebar' => false]);
+        $cfgErro = $vault->hasMasterKey() ? $vault->load(trim((string)@file_get_contents($configDir . DIRECTORY_SEPARATOR . 'master.key'))) : [];
+        render('setup', ['createdKey' => null, 'error' => $message, 'showSidebar' => false, 'has2fa' => !empty($cfgErro['security']['totp']['enabled'])]);
     }
     if ($route === 'login') {
         render('login', ['error' => $message, 'showSidebar' => false]);

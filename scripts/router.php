@@ -12,7 +12,7 @@ $root = dirname(__DIR__);
 $uri  = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
 
 // Pastas internas bloqueadas (mesma regra do .htaccess)
-if (preg_match('#^/(config|storage|src|views|scripts)(/|$)#', $uri)) {
+if (preg_match('#^/(config|storage|src|views|scripts)(/|$)#', $uri) || preg_match('#/(master\.key|vault\.json|security\.json)$#', $uri)) {
     http_response_code(403);
     header('Content-Type: text/plain; charset=utf-8');
     echo '403 Forbidden';

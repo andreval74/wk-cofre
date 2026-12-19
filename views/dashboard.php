@@ -41,6 +41,9 @@ $acaoHeader = '
   <a href="' . Http::e(Http::url('setup')) . '" class="btn-secondary" title="Alterar senha do painel" aria-label="Alterar senha do painel">
     <span class="material-symbols-outlined fs-headline-md" aria-hidden="true">password</span>
   </a>
+  <a href="' . Http::e(Http::url('security')) . '" class="btn-secondary" title="Segurança e verificação em duas etapas" aria-label="Segurança e verificação em duas etapas">
+    <span class="material-symbols-outlined fs-headline-md" aria-hidden="true">verified_user</span>
+  </a>
   <a href="' . Http::e(Http::url('logout')) . '" class="btn-secondary">
     <span class="material-symbols-outlined fs-headline-md" aria-hidden="true">logout</span>
     <span>Sair</span>

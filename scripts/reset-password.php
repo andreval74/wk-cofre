@@ -46,7 +46,14 @@ $data['auth'] = [
     'password_hash' => password_hash($nova, PASSWORD_DEFAULT),
     'updated_at' => date('c'),
 ];
+// Senha nova invalida a etapa anterior do login (se havia 2FA pendente).
+if (isset($_SESSION['2fa_pending'])) {
+    unset($_SESSION['2fa_pending'], $_SESSION['2fa_until']);
+}
 $vault->save($data, $key);
 
 echo "Senha do painel redefinida com sucesso.\n";
 echo "Sistemas preservados: " . count($data['systems'] ?? []) . "\n";
+if (!empty($data['security']['totp']['enabled'])) {
+    echo "AVISO: a verificação em duas etapas continua ativa — o login vai pedir o código do autenticador.\n";
+}

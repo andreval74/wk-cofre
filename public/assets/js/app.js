@@ -291,6 +291,25 @@ function applyFilters(queryOverride) {
 }
 
 /* ---------------------------------------------------------------------------
+   Utilitários
+   --------------------------------------------------------------------------- */
+function copiar(id) {
+  var el = document.getElementById(id);
+  if (!el) { return; }
+  var texto = el.textContent.trim();
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(texto).catch(function () {});
+    return;
+  }
+  var tmp = document.createElement('textarea');
+  tmp.value = texto;
+  document.body.appendChild(tmp);
+  tmp.select();
+  document.execCommand('copy');
+  tmp.remove();
+}
+
+/* ---------------------------------------------------------------------------
    Inicialização
    --------------------------------------------------------------------------- */
 document.addEventListener('DOMContentLoaded', function () {

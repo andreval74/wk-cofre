@@ -81,6 +81,14 @@ $title = 'Primeira vez';
               <input id="current" name="current" type="password" required
                      autocomplete="current-password" class="fonte-mono fs-mono-md">
             </div>
+            <?php if (!empty($has2fa)): ?>
+            <div class="form-field">
+              <label for="code">Código do autenticador</label>
+              <input id="code" name="code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required
+                     autocomplete="one-time-code" placeholder="000000" class="fonte-mono fs-mono-md">
+              <span class="fs-body-sm text-on-surface-variant">Ou use um código de recuperação.</span>
+            </div>
+            <?php endif; ?>
             <?php endif; ?>
 
             <div class="form-field">
