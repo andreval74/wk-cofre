@@ -65,6 +65,13 @@ O botão **Aplicar** escreve o `.env.local` no servidor onde o cofre está rodan
 
 Para hospedagem externa (GitHub Actions, Painel, cPanel etc.), use **variáveis de ambiente / Secrets do provedor**. O painel mostra o caminho do arquivo gerado; envie esse arquivo apenas por canal seguro, nunca por commit.
 
+## Importar chaves e backup portátil
+
+- **Importar dados** (botão no painel): envie um `.env`, JSON, INI, YAML ou texto. O cofre lê o arquivo, separa por blocos e mostra uma revisão com valores mascarados. Escolha o destino de cada bloco, corrija a classificação quando perguntado e confirme. Nada é salvo antes da confirmação e o arquivo original não fica no servidor.
+- **Backup portátil** (botão no painel): escolha uma senha de pelo menos 12 caracteres. O arquivo `.wkcbak` contém cofre cifrado, chave mestra, 2FA e auditoria, protegidos por essa senha. Guarde arquivo e senha fora do servidor.
+- Para mudar de plataforma: instale o cofre, entre inicialmente, abra `/backup`, envie o `.wkcbak` com a senha, confirme e entre novamente.
+- Backups antigos `vault-*.json` ainda podem ser restaurados, mas não incluem a chave mestra.
+
 ## Recuperar acesso pela linha de comando
 
 Execute no servidor onde o cofre está (precisa de `config/master.key`):
