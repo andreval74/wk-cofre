@@ -670,6 +670,13 @@ dialog.wk-dialog[open]{display:block}
   .wk-dialog-foot .btn-primary,.wk-dialog-foot .btn-secondary{width:100%;justify-content:center}
 }
 
+/* --- 4.16 Importação assistida --- */
+.import-destino{min-width:220px}
+.import-card{display:flex;flex-direction:column;gap:4px}
+.import-duvidoso{background:rgba(236,106,6,.12)}
+.import-pergunta{margin-top:6px;max-width:32ch}
+input[type=file]{padding:8px}
+
 /* ==========================================================================
    CAMADA 5 — RESPONSIVO
    ========================================================================== */

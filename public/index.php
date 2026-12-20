@@ -7,10 +7,12 @@ ini_set('log_errors', '1');
 
 foreach ([
     'src/Http.php',
+    'src/Crypto.php',
     'src/Auth.php',
     'src/Vault.php',
     'src/Targets.php',
     'src/Systems.php',
+    'src/Importer.php',
     'src/Tester.php',
     'src/Deployer.php',
     'src/Totp.php',
@@ -446,6 +448,94 @@ try {
 
     $data = $vault->load($master);
     $systems = $vault->listSystems($data);
+
+    if ($route === 'import' && $method === 'GET') {
+        render('import', ['error' => ''], $loaded);
+    }
+
+    if ($route === 'import/analyze' && $method === 'POST') {
+        Http::checkCsrf();
+        $limite = $guard->check('import', 10, 300);
+        if ($limite['blocked']) {
+            Http::flash('Muitas importações em pouco tempo. Tente em ' . $limite['retry'] . 's.', 'err');
+            Http::redirect('import');
+        }
+        $arquivo = $_FILES['file'] ?? null;
+        if (!is_array($arquivo) || (int)($arquivo['error'] ?? 1) !== UPLOAD_ERR_OK) {
+            Http::flash('Escolha um arquivo para importar.', 'err');
+            Http::redirect('import');
+        }
+        if ((int)($arquivo['size'] ?? 0) > Importer::MAX_BYTES) {
+            Http::flash('Arquivo muito grande. O limite é 5 MB.', 'err');
+            Http::redirect('import');
+        }
+        $bruto = (string)@file_get_contents((string)$arquivo['tmp_name']);
+        if ($bruto === '') {
+            Http::flash('Arquivo vazio ou ilegível.', 'err');
+            Http::redirect('import');
+        }
+        if (!mb_check_encoding($bruto, 'UTF-8')) {
+            $convertido = @iconv('ISO-8859-1', 'UTF-8', $bruto);
+            if ($convertido === false) {
+                Http::flash('Não consegui ler este arquivo como texto.', 'err');
+                Http::redirect('import');
+            }
+            $bruto = $convertido;
+        }
+        $blocos = Importer::parse($bruto);
+        if ($blocos === []) {
+            Http::flash('Não encontrei chaves ou blocos neste arquivo.', 'err');
+            Http::redirect('import');
+        }
+        $guard->reset('import');
+        $token = Importer::draftSave($blocos, $master);
+        header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+        header('Pragma: no-cache');
+        Http::redirect('import/review?t=' . rawurlencode($token));
+    }
+
+    if ($route === 'import/review' && $method === 'GET') {
+        $token = Http::get('t');
+        $rascunho = Importer::draftLoad($token, $master);
+        if ($rascunho === null) {
+            Http::flash('Rascunho expirado. Envie o arquivo novamente.', 'err');
+            Http::redirect('import');
+        }
+        header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+        header('Pragma: no-cache');
+        render('import-review', [
+            'token' => $token,
+            'blocks' => $rascunho,
+            'systems' => $systems,
+            'services' => Systems::services(),
+        ], $loaded);
+    }
+
+    if ($route === 'import/commit' && $method === 'POST') {
+        Http::checkCsrf();
+        $token = Http::post('token');
+        $rascunho = Importer::draftLoad($token, $master);
+        if ($rascunho === null) {
+            Http::flash('Rascunho expirado. Envie o arquivo novamente.', 'err');
+            Http::redirect('import');
+        }
+        $res = Importer::apply($rascunho, $_POST, $vault, $data, $master);
+        Importer::draftDelete($token);
+        $guard->audit(
+            'importacao.aplicada',
+            'sistemas=' . $res['systems'] . ' novas=' . $res['added'] . ' atualizadas=' . $res['updated']
+                . ' mantidas=' . $res['kept'] . ' ignoradas=' . $res['ignored']
+        );
+        Http::flash('Importação concluída: ' . $res['added'] . ' chave(s) nova(s), ' . $res['updated'] . ' atualizada(s), ' . $res['ignored'] . ' ignorada(s).', 'ok');
+        Http::redirect('dashboard');
+    }
+
+    if ($route === 'import/cancel' && $method === 'POST') {
+        Http::checkCsrf();
+        Importer::draftDelete(Http::post('token'));
+        Http::flash('Importação cancelada. Nada foi salvo no cofre.', 'info');
+        Http::redirect('import');
+    }
 
     if ($route === '' || $route === 'dashboard') {
         render('dashboard', ['systems' => $systems], $loaded);

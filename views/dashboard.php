@@ -39,6 +39,10 @@ $pctCliente = $total > 0 ? (int)round($clientes / $total * 100) : 0;
 $web = $total - $destinos;
 
 $acaoHeader = '
+  <a href="' . Http::e(Http::url('import')) . '" class="btn-secondary" title="Importar chaves de um arquivo" aria-label="Importar dados">
+    <span class="material-symbols-outlined fs-headline-md" aria-hidden="true">upload_file</span>
+    <span>Importar dados</span>
+  </a>
   <a href="' . Http::e(Http::url('system')) . '" class="btn-with-icon">
     <span class="material-symbols-outlined fs-headline-md" aria-hidden="true">add</span>
     <span>Adicionar sistema</span>
