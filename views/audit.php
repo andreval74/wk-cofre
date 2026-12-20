@@ -26,6 +26,8 @@ $rotulos = [
   'chave.copiada' => 'Chave copiada',
   'rotacao.registrada' => 'Rotação registrada',
   'importacao.aplicada' => 'Importação aplicada',
+  'backup.pacote.criado' => 'Backup portátil criado',
+  'backup.pacote.restaurado' => 'Backup portátil restaurado',
 ];
 ?>
 <section class="flex flex-col gap-6 w-full">

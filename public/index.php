@@ -403,10 +403,83 @@ try {
 
     if ($route === 'backup/create' && $method === 'POST') {
         Http::checkCsrf();
-        $nome = $backup->createFrom($storageDir . DIRECTORY_SEPARATOR . 'vault.json');
-        $guard->audit('backup.criado', $nome);
-        Http::flash('Backup cifrado criado: ' . $nome, 'ok');
+        if ($master === '') { fail('Cofre não inicializado.'); }
+        $senha = Http::post('password');
+        if (mb_strlen($senha) < 12) {
+            fail('A senha do backup precisa ter pelo menos 12 caracteres.', 'backup');
+        }
+        if (!hash_equals($senha, Http::post('confirm'))) {
+            fail('As duas senhas do backup não são iguais.', 'backup');
+        }
+        $nome = $backup->createPacked(
+            $storageDir . DIRECTORY_SEPARATOR . 'vault.json',
+            $configDir . DIRECTORY_SEPARATOR . 'master.key',
+            $storageDir . DIRECTORY_SEPARATOR . 'security.json',
+            $senha
+        );
+        $guard->audit('backup.pacote.criado', $nome);
+        Http::flash('Backup portátil criado: ' . $nome . '. Guarde o arquivo e a senha fora do servidor.', 'ok');
         Http::redirect('backup');
+    }
+
+    if ($route === 'backup/import' && $method === 'POST') {
+        Http::checkCsrf();
+        if ($master === '') { fail('Cofre não inicializado.', 'backup'); }
+        $arquivo = $_FILES['package'] ?? null;
+        if (!is_array($arquivo) || (int)($arquivo['error'] ?? 1) !== UPLOAD_ERR_OK
+            || (int)($arquivo['size'] ?? 0) > Importer::MAX_BYTES) {
+            fail('Escolha um pacote .wkcbak de até 5 MB.', 'backup');
+        }
+        $senha = Http::post('password');
+        $tmp = $storageDir . DIRECTORY_SEPARATOR . 'backups' . DIRECTORY_SEPARATOR
+            . 'cofre-00000000-000000-' . bin2hex(random_bytes(2)) . '.wkcbak';
+        if (!move_uploaded_file((string)$arquivo['tmp_name'], $tmp)) {
+            fail('Não foi possível receber o pacote.', 'backup');
+        }
+        try {
+            $manifest = $backup->openPacked($tmp, $senha);
+        } catch (Throwable) {
+            @unlink($tmp);
+            fail('Senha errada ou pacote inválido. Nada foi alterado.', 'backup');
+        }
+        @unlink($tmp);
+        $tokenRestaurar = bin2hex(random_bytes(16));
+        $json = json_encode($manifest, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        $_SESSION['restore_pkg'] = [
+            'token' => $tokenRestaurar,
+            'exp' => time() + 600,
+            'payload' => Crypto::seal($json === false ? '{}' : $json, $master),
+        ];
+        header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+        render('restore-package', [
+            'token' => $tokenRestaurar,
+            'meta' => [
+                'created_at' => (string)($manifest['created_at'] ?? ''),
+                'log_entries' => count((array)($manifest['security']['log'] ?? [])),
+            ],
+        ], $loaded);
+    }
+
+    if ($route === 'backup/restore-package' && $method === 'POST') {
+        Http::checkCsrf();
+        $r = $_SESSION['restore_pkg'] ?? null;
+        if (!is_array($r) || (int)($r['exp'] ?? 0) < time()
+            || !hash_equals((string)($r['token'] ?? ''), Http::post('token'))) {
+            fail('Confirmação expirada. Envie o pacote novamente.', 'backup');
+        }
+        $manifest = json_decode(Crypto::open((string)($r['payload'] ?? ''), $master), true);
+        if (!is_array($manifest)) { fail('Pacote inválido.', 'backup'); }
+        unset($_SESSION['restore_pkg']);
+        $info = $backup->restoreFromManifest(
+            $manifest,
+            $configDir . DIRECTORY_SEPARATOR . 'master.key',
+            $storageDir . DIRECTORY_SEPARATOR . 'vault.json',
+            $storageDir . DIRECTORY_SEPARATOR . 'security.json'
+        );
+        $guard->audit('backup.pacote.restaurado', (string)($info['created_at'] ?? ''));
+        Auth::logout();
+        Http::flash('Pacote restaurado. Entre novamente para abrir o cofre.', 'ok');
+        Http::redirect('login');
     }
 
     if ($route === 'backup/download' && $method === 'GET') {
