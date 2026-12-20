@@ -200,4 +200,153 @@ final class Importer
         }
         return 'CHAVE_ENCONTRADA';
     }
+
+    public static function draftSave(array $blocks, string $master): string
+    {
+        $token = bin2hex(random_bytes(12));
+        $json = json_encode(
+            ['created' => time(), 'blocks' => $blocks],
+            JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
+        );
+        if ($json === false) {
+            throw new RuntimeException('Não foi possível guardar o rascunho.');
+        }
+        if (!isset($_SESSION['import_drafts']) || !is_array($_SESSION['import_drafts'])) {
+            $_SESSION['import_drafts'] = [];
+        }
+        $_SESSION['import_drafts'][$token] = [
+            'exp' => time() + 1800,
+            'payload' => Crypto::seal($json, $master),
+        ];
+        return $token;
+    }
+
+    public static function draftLoad(string $token, string $master): ?array
+    {
+        $drafts = $_SESSION['import_drafts'] ?? [];
+        if (!is_array($drafts) || !isset($drafts[$token])) {
+            return null;
+        }
+        $entry = $drafts[$token];
+        if (!is_array($entry) || (int)($entry['exp'] ?? 0) < time()) {
+            self::draftDelete($token);
+            return null;
+        }
+        try {
+            $json = Crypto::open((string)($entry['payload'] ?? ''), $master);
+        } catch (Throwable) {
+            self::draftDelete($token);
+            return null;
+        }
+        $decoded = json_decode($json, true);
+        if (!is_array($decoded) || !isset($decoded['blocks']) || !is_array($decoded['blocks'])) {
+            self::draftDelete($token);
+            return null;
+        }
+        return $decoded['blocks'];
+    }
+
+    public static function draftDelete(string $token): void
+    {
+        unset($_SESSION['import_drafts'][$token]);
+        if (isset($_SESSION['import_drafts']) && $_SESSION['import_drafts'] === []) {
+            unset($_SESSION['import_drafts']);
+        }
+    }
+
+    /** @return array{systems:int,added:int,updated:int,kept:int,ignored:int} */
+    public static function apply(array $blocks, array $post, Vault $vault, array $data, string $master): array
+    {
+        $counts = ['systems' => 0, 'added' => 0, 'updated' => 0, 'kept' => 0, 'ignored' => 0];
+        $targets = is_array($post['block_target'] ?? null) ? $post['block_target'] : [];
+        $types = is_array($post['item_type'] ?? null) ? $post['item_type'] : [];
+        $names = is_array($post['item_name'] ?? null) ? $post['item_name'] : [];
+        $services = is_array($post['item_service'] ?? null) ? $post['item_service'] : [];
+        $conflicts = is_array($post['item_conflict'] ?? null) ? $post['item_conflict'] : [];
+        $servicesValidas = Systems::services();
+
+        foreach ($blocks as $block) {
+            $bid = (string)($block['id'] ?? '');
+            $alvo = (string)($targets[$bid] ?? '');
+            $nomeNovo = str_starts_with($alvo, 'new:') ? trim(substr($alvo, 4)) : '';
+            $sid = str_starts_with($alvo, 'exist:') ? Systems::slug(substr($alvo, 6)) : Systems::slug($nomeNovo);
+            if ($sid === '') {
+                continue;
+            }
+
+            $sistema = $vault->findSystem($data, $sid);
+            $eNovo = $sistema === null;
+            if ($eNovo) {
+                $base = $sid;
+                $n = 2;
+                while ($vault->findSystem($data, $sid) !== null) {
+                    $sid = $base . '-' . $n++;
+                }
+                $sistema = Systems::newSystem($sid);
+            }
+            if ($nomeNovo !== '') {
+                $sistema['name'] = $nomeNovo;
+            } elseif ((string)($sistema['name'] ?? '') === '') {
+                $sistema['name'] = $sid;
+            }
+
+            $vars = is_array($sistema['vars'] ?? null) ? $sistema['vars'] : [];
+            foreach (($block['items'] ?? []) as $item) {
+                $iid = (string)($item['id'] ?? '');
+                $tipo = (string)($types[$iid] ?? ($item['type'] ?? 'key'));
+                if ($tipo === 'ignore') {
+                    $counts['ignored']++;
+                    continue;
+                }
+                $nome = strtoupper(preg_replace('/[^A-Z0-9_]/', '_', (string)($names[$iid] ?? ($item['name'] ?? ''))) ?? '');
+                $valor = (string)($item['value'] ?? '');
+                if ($nome === '' || $valor === '') {
+                    $counts['ignored']++;
+                    continue;
+                }
+
+                if (isset($vars[$nome])) {
+                    $escolha = (string)($conflicts[$iid] ?? 'keep');
+                    if ($escolha === 'ignore') {
+                        $counts['ignored']++;
+                        continue;
+                    }
+                    if ($escolha !== 'replace') {
+                        $counts['kept']++;
+                        continue;
+                    }
+                    $counts['updated']++;
+                } else {
+                    $counts['added']++;
+                }
+
+                $servico = (string)($services[$iid] ?? ($item['service'] ?? 'custom'));
+                if (!array_key_exists($servico, $servicesValidas)) {
+                    $servico = 'custom';
+                }
+                if ($tipo === 'config') {
+                    $servico = 'custom';
+                    $rotulo = 'Configuração';
+                } else {
+                    $rotulo = Systems::serviceLabel($servico);
+                }
+                $vars[$nome] = [
+                    'service' => $servico,
+                    'value' => $valor,
+                    'label' => $rotulo,
+                    'active' => true,
+                ];
+            }
+            ksort($vars);
+            $sistema['vars'] = $vars;
+            $sistema['env_example'] = Systems::envExample($vars);
+            $sistema['updated_at'] = date('c');
+            $data = $vault->upsertSystem($data, $sistema);
+            if ($eNovo) {
+                $counts['systems']++;
+            }
+        }
+        $vault->save($data, $master);
+        return $counts;
+    }
 }
